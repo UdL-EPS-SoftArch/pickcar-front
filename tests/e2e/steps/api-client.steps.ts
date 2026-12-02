@@ -116,6 +116,10 @@ Then(/^I should see the field error "([^"]*)"$/, async function (message: string
   await expect(this.page.getByText(message)).toBeVisible();
 });
 
+Then(/^I should see the field error "([^"]*)" (\d+) times$/, async function (message: string, count: string) {
+  await expect(this.page.getByText(message, { exact: true })).toHaveCount(Number(count));
+});
+
 Then('I am still on the registration page', async function () {
   await expect(this.page).toHaveURL(/\/users\/register$/);
 });

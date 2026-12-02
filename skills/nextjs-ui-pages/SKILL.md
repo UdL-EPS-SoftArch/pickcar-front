@@ -15,6 +15,8 @@ Guide AI agents to build Next.js 16 App Router pages (`src/app/.../page.tsx`) an
 
 2. **Forms with `react-hook-form` & shadcn/ui**:
    - Use `useForm<FormValues>()` with `register`, `handleSubmit`, `formState: { errors, isSubmitting }`, and `reset`.
+   - Validate with `useForm({ resolver: zodResolver(<schema>) })` using a schema from `src/lib/validation/` (add one there if missing, copying the backend's annotations and default messages). Do not put rules in `register()`. Add `noValidate` to `<form>` so the browser does not hide the schema messages.
+   - On `ApiError`, call `applyApiFieldErrors(error, setError, fields)`; if it returns `false`, show `error.message` as a form-level error.
    - Always set `id="<field>"` on `<Input>` / `<Textarea>` matching `<Label htmlFor="<field>">` so Playwright steps can target `#<field>`.
    - Render field errors as `<p className="text-sm text-red-600 mt-1">{errors.<field>.message}</p>`.
    - Reuse shadcn/ui primitives from `@/components/ui/card`, `@/components/ui/input`, `@/components/ui/textarea`, `@/components/ui/label`, and `@/components/ui/button`.
