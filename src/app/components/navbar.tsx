@@ -14,6 +14,7 @@ export default function Navbar() {
     // Links without roles are public; role-specific navigation comes in #3
     const navLinks: { href: string; label: string; roles?: Role[] }[] = [
         {href: "/", label: "Home"},
+        {href: "/records", label: "Records"},
         {href: "/users", label: "Users", roles: ["ADMIN"]}
     ];
 

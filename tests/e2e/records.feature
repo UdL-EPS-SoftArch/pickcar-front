@@ -6,7 +6,7 @@ Feature: Create records from the user profile
   Scenario: Create a private record
     Given I open the main page
     When I click the button "Login"
-    And I enter "demo" and "password"
+    And I enter "demo@sample.app" and "password"
     Then I should see the user page for "demo"
     When I create a new record with name "Private E2E Record" and description "Visible only to me" and status "PRIVATE"
     Then I should see the record "Private E2E Record" with status "PRIVATE" in the list
@@ -14,7 +14,7 @@ Feature: Create records from the user profile
   Scenario: Create a public record
     Given I open the main page
     When I click the button "Login"
-    And I enter "demo" and "password"
+    And I enter "demo@sample.app" and "password"
     Then I should see the user page for "demo"
     When I create a new record with name "Public E2E Record" and description "Visible to everyone" and status "PUBLIC"
     Then I should see the record "Public E2E Record" with status "PUBLIC" in the list
@@ -24,7 +24,7 @@ Feature: Create records from the user profile
   Scenario: A record without an explicit status is private by default
     Given I open the main page
     When I click the button "Login"
-    And I enter "demo" and "password"
+    And I enter "demo@sample.app" and "password"
     Then I should see the user page for "demo"
     When I create a new record with name "Default E2E Record" and description "No status chosen"
     Then I should see the record "Default E2E Record" with status "PRIVATE" in the list
@@ -32,7 +32,7 @@ Feature: Create records from the user profile
   Scenario: Owned records are paginated five at a time
     Given I open the main page
     When I click the button "Login"
-    And I enter "demo" and "password"
+    And I enter "demo@sample.app" and "password"
     Then I should see the user page for "demo"
     When I create a new record with name "Page Fill 1" and description "Filling page one" and status "PRIVATE"
     And I create a new record with name "Page Fill 2" and description "Filling page one" and status "PRIVATE"
