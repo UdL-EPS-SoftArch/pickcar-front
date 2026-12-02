@@ -8,7 +8,7 @@ import { UsersService } from "@/api/userApi";
 import { RecordService } from "@/api/recordApi";
 import { clientAuthProvider } from "@/lib/authProvider";
 import { Record, RecordStatus } from "@/types/record";
-import { User } from "@/types/user";
+import { displayName, User } from "@/types/user";
 import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
