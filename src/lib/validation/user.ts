@@ -28,6 +28,21 @@ export const newUserSchema = z.object({
 export type NewUserInput = z.input<typeof newUserSchema>;
 export type NewUserValues = z.output<typeof newUserSchema>;
 
+export const PASSWORDS_DO_NOT_MATCH = "Passwords do not match";
+
+/**
+ * Driver registration form (/register): the POST /users fields plus a password
+ * confirmation, which is checked here only and never sent.
+ */
+export const driverRegistrationSchema = newUserSchema
+    .extend({ confirmPassword: z.string() })
+    .refine((values) => values.password === values.confirmPassword, {
+        message: PASSWORDS_DO_NOT_MATCH,
+        path: ["confirmPassword"],
+    });
+export type DriverRegistrationInput = z.input<typeof driverRegistrationSchema>;
+export type DriverRegistrationValues = z.output<typeof driverRegistrationSchema>;
+
 /**
  * Login form. Only checks that both fields are filled in and the email looks right:
  * password length is not checked, so the backend decides if the credentials are valid.

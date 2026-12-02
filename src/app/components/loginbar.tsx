@@ -51,7 +51,7 @@ export default function Loginbar() {
                 <Link href="/login">Login</Link>
             </Button>
             <Button asChild size="sm">
-                <Link href="/users/register">Register</Link>
+                <Link href="/register">Register</Link>
             </Button>
         </div>
     )
