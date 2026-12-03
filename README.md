@@ -1,8 +1,8 @@
 
-[![Open Issues](https://img.shields.io/github/issues-raw/UdL-EPS-SoftArch/react-template?logo=github)](https://github.com/UdL-EPS-SoftArch/react-template/issues)
-[![CI/CD](https://github.com/UdL-EPS-SoftArch/react-template/actions/workflows/ci-cd.yml/badge.svg)](https://github.com/UdL-EPS-SoftArch/react-template/actions)
-[![Cucumber Reports](https://img.shields.io/badge/cucumber-reports-brightgreen)](https://UdL-EPS-SoftArch.github.io/react-template/reports/results.html)
-[![Deployment status](https://img.shields.io/github/deployments/UdL-EPS-SoftArch/react-template/github-pages?label=deployment)](https://react-template-sage.vercel.app)
+[![Open Issues](https://img.shields.io/github/issues-raw/UdL-EPS-SoftArch/pickcar-front?logo=github)](https://github.com/UdL-EPS-SoftArch/pickcar-front/issues)
+[![CI/CD](https://github.com/UdL-EPS-SoftArch/pickcar-front/actions/workflows/ci-cd.yml/badge.svg)](https://github.com/UdL-EPS-SoftArch/pickcar-front/actions)
+[![Cucumber Reports](https://img.shields.io/badge/cucumber-reports-brightgreen)](https://UdL-EPS-SoftArch.github.io/pickcar-front/reports/results.html)
+[![Deployment status](https://img.shields.io/github/deployments/UdL-EPS-SoftArch/pickcar-front/github-pages?label=deployment)](https://react-template-sage.vercel.app)
 
 # PickCar — Frontend
  

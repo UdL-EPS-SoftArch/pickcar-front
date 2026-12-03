@@ -29,7 +29,7 @@ When using AI harnesses with high token context limits, agents can read project 
 ### Workflow
 1. **Prompt the Agent**:
    ```
-   "Add client support for managing 'Tag' entities associated with Records and owned by a User.
+   "Add client support for managing 'Tag' entities owned by a User.
    Follow the SDD workflow in AGENTS.md and apply the skills in skills/."
    ```
 2. **Agent Execution**:
@@ -116,9 +116,9 @@ Once Aider is running inside the VS Code terminal, manage your files and context
 
 ---
 
-### 3.3 Stage-by-Stage BDD Workflow: Feature "Manage Tag for Records"
+### 3.3 Stage-by-Stage BDD Workflow: Feature "Manage Tags"
 
-Below is the step-by-step workflow for developing the Next.js UI and HAL client for a **Tag** entity associated with **Records** (already implemented in [`spring-template`](https://github.com/UdL-EPS-SoftArch/spring-template)) inside an active Aider session in VS Code.
+Below is the step-by-step workflow for developing the Next.js UI and HAL client for a **Tag** entity owned by a **User** inside an active Aider session in VS Code.
 
 ---
 
@@ -183,14 +183,14 @@ Drop previous step definitions from session context:
 2. **Load HAL API skill and reference files**:
    ```
    /read skills/nextjs-hal-api/SKILL.md
-   /read src/types/record.ts
-   /read src/api/recordApi.ts
+   /read src/types/user.ts
+   /read src/api/userApi.ts
    /add src/types/tag.ts
    /add src/api/tagApi.ts
    ```
 
 3. **Prompt Aider**:
-   > Implement TagEntity and Tag type in src/types/tag.ts (with uri, name, and records URI array) and TagService in src/api/tagApi.ts following the HAL service conventions.
+   > Implement TagEntity and Tag type in src/types/tag.ts (with uri, name and owner URI) and TagService in src/api/tagApi.ts following the HAL service conventions.
 
 ---
 
@@ -200,8 +200,8 @@ Drop HAL API skill and reference files from session context:
 1. **Reset context for Stage 4**:
    ```
    /drop skills/nextjs-hal-api/SKILL.md
-   /drop src/types/record.ts
-   /drop src/api/recordApi.ts
+   /drop src/types/user.ts
+   /drop src/api/userApi.ts
    ```
 
 2. **Load UI pages skill and reference pages**:
@@ -209,7 +209,6 @@ Drop HAL API skill and reference files from session context:
    /read skills/nextjs-ui-pages/SKILL.md
    /read src/types/tag.ts
    /read src/api/tagApi.ts
-   /read src/app/records/[id]/page.tsx
    /add src/app/tags/[id]/page.tsx
    /add src/app/users/[id]/page.tsx
    ```
@@ -220,7 +219,7 @@ Drop HAL API skill and reference files from session context:
 ---
 
 #### Stage 5: BDD Test Verification & Failure Diagnosis
-Ensure [`spring-template`](https://github.com/UdL-EPS-SoftArch/spring-template) (`:8080`) and `react-template` (`:3000`) are running, then execute the E2E tests:
+Ensure `pickcar-API` (`:8080`) and `pickcar-front` (`:3000`) are running, then execute the E2E tests:
 
 1. **Run verification**:
    ```bash
