@@ -1,5 +1,7 @@
-// Admin area (ADMIN): dashboard, verification queues, incidents, audit
-// Role check comes in #7; until then the backend is what enforces access
-export default function AdminLayout({ children }: Readonly<{ children: React.ReactNode }>) {
+import { requireRole } from "@/lib/guard";
+
+// Admin area: dashboard, verification queues, incidents, audit
+export default async function AdminLayout({ children }: Readonly<{ children: React.ReactNode }>) {
+    await requireRole("ADMIN");
     return <main className="mx-auto w-full max-w-6xl px-4 py-8 sm:px-6">{children}</main>;
 }
