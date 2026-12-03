@@ -22,3 +22,8 @@ Feature: User login
     And I open the login page
     When I enter "e2e-driver@sample.app" and "wrong-password"
     Then I should see the login error "Login failed"
+
+  Scenario: Login with an empty password
+    Given I open the login page
+    When I enter "e2e-driver@sample.app" and ""
+    Then I should see the field error "must not be blank"

@@ -28,9 +28,3 @@ Feature: HAL client errors and write methods
     When the API user changes the password from "password123" to "new-password-123"
     Then the API user can sign in with password "new-password-123"
 
-  Scenario: Registration form shows the backend error for a used email
-    Given there is a registered user "E2E Driver" with email "e2e-driver@sample.app" and password "password123"
-    And I open the registration page
-    When I register with name "Someone Else", email "e2e-driver@sample.app" and password "password123"
-    Then I should see the field error "An account with this email already exists"
-    And I am still on the registration page

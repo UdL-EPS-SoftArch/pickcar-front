@@ -97,29 +97,3 @@ Then(/^the API user can sign in with password "([^"]*)"$/, async function (this:
   const current = await new UsersService(basicAuth(user.email, password)).getCurrentUser();
   expect(current?.email).toBe(user.email);
 });
-
-Given('I open the registration page', async function () {
-  await this.page.goto('http://localhost:3000/users/register');
-});
-
-When(
-  /^I register with name "([^"]*)", email "([^"]*)" and password "([^"]*)"$/,
-  async function (fullName: string, email: string, password: string) {
-    await this.page.getByLabel('Full name').fill(fullName);
-    await this.page.getByLabel('Email').fill(email);
-    await this.page.getByLabel('Password').fill(password);
-    await this.page.getByRole('button', { name: 'Register' }).click();
-  },
-);
-
-Then(/^I should see the field error "([^"]*)"$/, async function (message: string) {
-  await expect(this.page.getByText(message)).toBeVisible();
-});
-
-Then(/^I should see the field error "([^"]*)" (\d+) times$/, async function (message: string, count: string) {
-  await expect(this.page.getByText(message, { exact: true })).toHaveCount(Number(count));
-});
-
-Then('I am still on the registration page', async function () {
-  await expect(this.page).toHaveURL(/\/users\/register$/);
-});

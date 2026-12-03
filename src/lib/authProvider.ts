@@ -11,6 +11,16 @@ export const serverAuthProvider: AuthProvider = {
     },
 };
 
+/**
+ * Sends no credentials. Use it for endpoints that only accept anonymous users,
+ * like POST /users (registration): a leftover cookie would make them fail.
+ */
+export const anonymousAuthProvider: AuthProvider = {
+    async getAuth() {
+        return null;
+    },
+};
+
 export function clientAuthProvider(): AuthProvider {
     return {
         async getAuth() {
