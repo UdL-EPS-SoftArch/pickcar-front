@@ -27,3 +27,12 @@ Then(/^I should see the user page for "([^"]*)"$/, async function (name: string)
 Then(/^I should see the login error "([^"]*)"$/, async function (message: string) {
   await expect(this.page.getByText(message)).toBeVisible();
 });
+
+When('I logout', async function () {
+  await this.page.click('text="Logout"');
+  await expect(this.page).toHaveURL('http://localhost:3000/');
+});
+
+When(/^I click the link "([^"]*)"$/, async function (label: string) {
+  await this.page.getByRole('link', { name: label, exact: true }).first().click();
+});
