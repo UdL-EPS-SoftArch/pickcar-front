@@ -29,7 +29,8 @@ Then(/^I should see the login error "([^"]*)"$/, async function (message: string
 });
 
 When('I logout', async function () {
-  await this.page.click('text="Logout"');
+  await this.page.getByTestId('current-user').click();
+  await this.page.getByRole('menuitem', { name: 'Logout' }).click();
   await expect(this.page).toHaveURL('http://localhost:3000/');
 });
 
