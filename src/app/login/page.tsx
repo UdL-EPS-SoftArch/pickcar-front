@@ -3,6 +3,7 @@
 import React, { useState } from "react";
 import { useRouter } from "next/navigation";
 import { useForm, SubmitHandler } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
 import { useAuth } from "@/app/components/authentication";
 import { deleteCookie, setCookie } from "cookies-next";
 import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card";
@@ -12,16 +13,15 @@ import { Button } from "@/components/ui/button";
 import { UsersService } from "@/api/userApi";
 import { clientAuthProvider } from "@/lib/authProvider";
 import { getUserId, User } from "@/types/user";
-
-type FormValues = {
-    email: string;
-    password: string;
-};
+import { loginSchema, LoginValues } from "@/lib/validation";
 
 export default function LoginPage() {
     const router = useRouter();
     const { setUser } = useAuth();
-    const { register, handleSubmit, formState: { errors, isSubmitting } } = useForm<FormValues>();
+    const { register, handleSubmit, formState: { errors, isSubmitting } } = useForm<LoginValues>({
+        resolver: zodResolver(loginSchema),
+        defaultValues: { email: "", password: "" },
+    });
     const [ errorMessage, setErrorMessage ] = useState<string | null>(null);
 
     async function login(email: string, password: string): Promise<User> {
@@ -40,7 +40,7 @@ export default function LoginPage() {
         return user;
     }
 
-    const onSubmit: SubmitHandler<FormValues> = (data) => {
+    const onSubmit: SubmitHandler<LoginValues> = (data) => {
         // Redirect by role comes in #16; for now go to the user's own page
         login(data.email, data.password).then((user) => {
             router.push(`/users/${getUserId(user)}`);
@@ -59,7 +59,7 @@ export default function LoginPage() {
                             <CardTitle>login</CardTitle>
                         </CardHeader>
                         <CardContent>
-                            <form onSubmit={handleSubmit(onSubmit)} className="grid gap-4">
+                            <form onSubmit={handleSubmit(onSubmit)} className="grid gap-4" noValidate>
                                 {errorMessage && ( // Display error message if present
                                     <p className="text-sm text-red-600 mt-1">{errorMessage}</p>
                                 )}
@@ -69,7 +69,7 @@ export default function LoginPage() {
                                         id="email"
                                         type="email"
                                         autoComplete="username"
-                                        {...register("email", { required: "Email is required" })}
+                                        {...register("email")}
                                     />
                                     {errors.email && (
                                         <p className="text-sm text-red-600 mt-1">{errors.email.message}</p>
@@ -81,9 +81,8 @@ export default function LoginPage() {
                                     <Input
                                         id="password"
                                         type="password"
-                                        {...register("password", {
-                                            required: "Password is required"
-                                        })}
+                                        autoComplete="current-password"
+                                        {...register("password")}
                                     />
                                     {errors.password && (
                                         <p className="text-sm text-red-600 mt-1">{errors.password.message}</p>

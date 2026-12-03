@@ -2,23 +2,18 @@
 
 import React, { useState } from "react";
 import { useForm, SubmitHandler } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
 import { useRouter } from "next/navigation";
 import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
-import { NewUser } from "@/types/user";
 import {UsersService} from "@/api/userApi";
 import {clientAuthProvider} from "@/lib/authProvider";
 import { isApiError } from "@/api/halClient";
+import { applyApiFieldErrors, newUserSchema, NewUserInput, NewUserValues } from "@/lib/validation";
 
-type FormValues = Required<Pick<NewUser, "email" | "password">> & { fullName: string };
-
-const FORM_FIELDS: (keyof FormValues)[] = ["fullName", "email", "password"];
-
-function isFormField(property: string): property is keyof FormValues {
-    return (FORM_FIELDS as string[]).includes(property);
-}
+const FORM_FIELDS = ["fullName", "email", "password"] as const;
 
 export default function RegistrationPage() {
     const service = new UsersService(clientAuthProvider())
@@ -27,12 +22,15 @@ export default function RegistrationPage() {
         handleSubmit,
         setError,
         formState: { errors, isSubmitting },
-    } = useForm<FormValues>();
+    } = useForm<NewUserInput, unknown, NewUserValues>({
+        resolver: zodResolver(newUserSchema),
+        defaultValues: { fullName: "", email: "", password: "", phone: "" },
+    });
     const [formError, setFormError] = useState<string | null>(null);
 
     const router = useRouter();
 
-    const onSubmit: SubmitHandler<FormValues> = async (data) => {
+    const onSubmit: SubmitHandler<NewUserValues> = async (data) => {
         setFormError(null);
         try {
             await service.createUser(data);
@@ -44,17 +42,10 @@ export default function RegistrationPage() {
             }
             if (error.status === 409) {
                 // The only unique field on POST /users is the email
-                setError("email", { message: "An account with this email already exists" });
+                setError("email", { type: "server", message: "An account with this email already exists" });
                 return;
             }
-            let shownInField = false;
-            for (const [property, message] of Object.entries(error.fieldErrors ?? {})) {
-                if (isFormField(property)) {
-                    setError(property, { message });
-                    shownInField = true;
-                }
-            }
-            if (!shownInField) {
+            if (!applyApiFieldErrors(error, setError, FORM_FIELDS)) {
                 setFormError(error.message);
             }
         }
@@ -69,7 +60,7 @@ export default function RegistrationPage() {
                             <CardTitle>Register</CardTitle>
                         </CardHeader>
                         <CardContent>
-                            <form onSubmit={handleSubmit(onSubmit)} className="grid gap-4">
+                            <form onSubmit={handleSubmit(onSubmit)} className="grid gap-4" noValidate>
                                 <div>
                                     <Label htmlFor="fullName">Full name</Label>
                                     <Input
@@ -87,13 +78,8 @@ export default function RegistrationPage() {
                                     <Input
                                         id="email"
                                         type="email"
-                                        {...register("email", {
-                                            required: "Email is required",
-                                            pattern: {
-                                                value: /^[^\s@]+@[^\s@]+\.[^\s@]+$/,
-                                                message: "Invalid email address",
-                                            },
-                                        })}
+                                        autoComplete="email"
+                                        {...register("email")}
                                     />
                                     {errors.email && (
                                         <p className="text-sm text-red-600 mt-1">{errors.email.message}</p>
@@ -105,11 +91,8 @@ export default function RegistrationPage() {
                                     <Input
                                         id="password"
                                         type="password"
-                                        {...register("password", {
-                                            required: "Password is required",
-                                            minLength: { value: 8, message: "Minimum 8 characters" },
-                                            maxLength: { value: 256, message: "Maximum 256 characters" }
-                                        })}
+                                        autoComplete="new-password"
+                                        {...register("password")}
                                     />
                                     {errors.password && (
                                         <p className="text-sm text-red-600 mt-1">{errors.password.message}</p>
