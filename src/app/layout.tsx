@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { DM_Sans, Outfit } from "next/font/google";
 import "./globals.css";
 import Navbar from "@/app/components/navbar";
+import Footer from "@/app/components/footer";
 import {AuthProvider} from "@/app/components/authentication";
 import { BRAND_NAME, BRAND_TAGLINE } from "@/lib/brand";
 
@@ -34,9 +35,12 @@ export default function RootLayout({
       <body suppressHydrationWarning
         className={`${outfit.variable} ${dmSans.variable} font-sans antialiased`}
       >
-         <AuthProvider>
+        <AuthProvider>
+          <div className="flex min-h-screen flex-col">
             <Navbar />
-            {children}
+            <div className="flex-1">{children}</div>
+            <Footer />
+          </div>
         </AuthProvider>
       </body>
     </html>

@@ -1,9 +1,9 @@
 import Link from "next/link";
 import { Building2, Camera, CreditCard, MapPinned, Receipt, ShieldCheck, Smartphone } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Logo, LogoSymbol } from "@/components/brand/logo";
+import { LogoSymbol } from "@/components/brand/logo";
 import SearchForm from "@/app/components/landing/search-form";
-import { BRAND_NAME, BRAND_TAGLINE, COMPANY_NAME } from "@/lib/brand";
+import { BRAND_NAME, BRAND_TAGLINE } from "@/lib/brand";
 
 const steps = [
     {
@@ -132,15 +132,6 @@ export default function Home() {
                     </Button>
                 </div>
             </section>
-
-            <footer className="border-t bg-card">
-                <div className="mx-auto flex max-w-6xl flex-col gap-4 px-4 py-8 sm:flex-row sm:items-center sm:justify-between sm:px-6">
-                    <Logo />
-                    <p className="text-sm text-muted-foreground">
-                        {BRAND_NAME} by {COMPANY_NAME} · © {new Date().getFullYear()} {COMPANY_NAME}
-                    </p>
-                </div>
-            </footer>
         </main>
     );
 }

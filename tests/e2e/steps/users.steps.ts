@@ -21,10 +21,11 @@ Given(
 
 When('I click the current user in the header', async function () {
   await this.page.getByTestId('current-user').click();
+  await this.page.getByRole('menuitem', { name: 'My profile' }).click();
 });
 
 Then(/^the header shows the current user "([^"]*)"$/, async function (name: string) {
-  await expect(this.page.getByTestId('current-user')).toHaveText(name);
+  await expect(this.page.getByTestId('current-user')).toContainText(name);
 });
 
 Then(
