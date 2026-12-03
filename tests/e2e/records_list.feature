@@ -6,7 +6,7 @@ Feature: Browse the records list
   Background:
     Given I open the main page
     When I click the button "Login"
-    And I enter "demo" and "password"
+    And I enter "demo@sample.app" and "password"
     Then I should see the user page for "demo"
     When I create a new record with name "List Public Record" and description "Shared with everyone" and status "PUBLIC"
     And I create a new record with name "List Private Record" and description "Only for the owner" and status "PRIVATE"
