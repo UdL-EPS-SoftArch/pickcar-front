@@ -26,6 +26,8 @@ export default function Loginbar() {
         deleteCookie("MYAPP_AUTH");
         setUser(null);
         router.push("/");
+        // Drop server-rendered pages of the old session from the client router cache
+        router.refresh();
     }
 
     if (isLoading) {

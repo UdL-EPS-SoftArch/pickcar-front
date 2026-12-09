@@ -31,7 +31,7 @@ Feature: Access by role
   Scenario Outline: The login page ignores external next paths
     Given I open the page "/login?next=<next>"
     When I enter "demo@sample.app" and "password"
-    Then I should see the user page for "demo@sample.app"
+    Then I should be on the page "/search"
 
     Examples:
       | next                    |

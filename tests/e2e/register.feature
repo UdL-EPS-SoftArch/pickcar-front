@@ -11,6 +11,8 @@ Feature: Driver registration
     Then I should see the check your email page
     When I open the login page
     And I log in with the new email and password "password123"
+    Then I should be on the page "/search"
+    When I click the current user in the header
     Then I should see the user page for "New Driver"
     And the user page shows role "DRIVER" and status "PENDING_EMAIL"
 
@@ -54,6 +56,6 @@ Feature: Driver registration
   Scenario: A logged-in user cannot register again
     Given I open the login page
     And I enter "demo@sample.app" and "password"
-    And I should see the user page for "demo"
+    And I should be on the page "/search"
     When I open the registration page
     Then I am on the main page
