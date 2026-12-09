@@ -3,26 +3,13 @@
 import { useRouter } from "next/navigation";
 import { SubmitHandler, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { z } from "zod";
 import { MapPin, Search } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { DateTimeRangePicker } from "@/components/date-time-range-picker";
-import { toZonedIso } from "@/lib/dates";
-import { dateRangeShape, refineDateRange } from "@/lib/validation";
-
-// Date messages come from DATE_RANGE_ERRORS in src/lib/dates.ts
-const LOCATION_REQUIRED = "Location is required";
-
-const searchSchema = z
-    .object({
-        location: z.string().refine((v) => v.trim() !== "", LOCATION_REQUIRED),
-        ...dateRangeShape,
-    })
-    .superRefine(refineDateRange);
-
-type SearchValues = z.infer<typeof searchSchema>;
+import { searchHref } from "@/lib/search";
+import { searchSchema, type SearchValues } from "@/lib/validation";
 
 export default function SearchForm() {
     const router = useRouter();
@@ -32,13 +19,8 @@ export default function SearchForm() {
     });
     const { register, handleSubmit, formState: { errors, isSubmitting } } = form;
 
-    const onSubmit: SubmitHandler<SearchValues> = ({ location, pickup, dropoff }) => {
-        const params = new URLSearchParams({
-            location: location.trim(),
-            start: toZonedIso(pickup),
-            end: toZonedIso(dropoff),
-        });
-        router.push(`/search?${params.toString()}`);
+    const onSubmit: SubmitHandler<SearchValues> = (values) => {
+        router.push(searchHref(values));
     };
 
     return (
