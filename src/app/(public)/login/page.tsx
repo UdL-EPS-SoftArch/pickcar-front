@@ -14,6 +14,7 @@ import { UsersService } from "@/api/userApi";
 import { clientAuthProvider } from "@/lib/authProvider";
 import { getUserId, User } from "@/types/user";
 import { loginSchema, LoginValues } from "@/lib/validation";
+import { safeNextPath } from "@/lib/access";
 
 export default function LoginPage() {
     const router = useRouter();
@@ -41,9 +42,12 @@ export default function LoginPage() {
     }
 
     const onSubmit: SubmitHandler<LoginValues> = (data) => {
-        // Redirect by role comes in #16; for now go to the user's own page
         login(data.email, data.password).then((user) => {
-            router.push(`/users/${getUserId(user)}`);
+            // Back to the protected page that sent the user here (only internal paths).
+            // Read on submit instead of useSearchParams so the page can stay static.
+            const next = safeNextPath(new URLSearchParams(window.location.search).get("next"));
+            // Redirect by role comes in #16; for now go to the user's own page
+            router.push(next ?? `/users/${getUserId(user)}`);
         }).catch(() => {
             deleteCookie("MYAPP_AUTH");
             setErrorMessage("Login failed");

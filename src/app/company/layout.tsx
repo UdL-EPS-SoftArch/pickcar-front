@@ -1,5 +1,7 @@
-// Company area (COMPANY_STAFF): fleet, pickup points, bookings, incidents, staff
-// Role check comes in #7; until then the backend is what enforces access
-export default function CompanyLayout({ children }: Readonly<{ children: React.ReactNode }>) {
+import { requireRole } from "@/lib/guard";
+
+// Company area: fleet, pickup points, bookings, incidents, staff
+export default async function CompanyLayout({ children }: Readonly<{ children: React.ReactNode }>) {
+    await requireRole("COMPANY_STAFF");
     return <main className="mx-auto w-full max-w-6xl px-4 py-8 sm:px-6">{children}</main>;
 }
