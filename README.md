@@ -96,6 +96,16 @@ Money is always stored in **cents** (`dailyPriceCents`, `totalCents`, `depositCe
 - **By role:** each area is only for its role; otherwise show "Access denied".
 - **By `verificationStatus`:** a `PENDING` or `REJECTED` driver can search but cannot book. Show a banner with the rejection reason.
 - **By `companyRole`:** only `OWNER` and `FLEET_MANAGER` can manage the fleet. `AGENT` and `ACCOUNTANT` get read-only access.
+
+### Authentication
+
+Browser code never sees the user's credentials:
+
+- `POST /api/auth/login` checks email and password against the backend (`/identity`) and stores the `Authorization` value in the `MYAPP_AUTH` cookie: `httpOnly`, `Secure`, `SameSite=Strict`, 8 hours. `POST /api/auth/logout` deletes it.
+- **Server Components** call the backend directly with `serverAuthProvider`, which reads the cookie.
+- **Client Components** use `clientAuthProvider()` as before. In the browser the HAL client sends the call to `/api/backend/<path>`, and that route handler adds the cookie and forwards it to the backend. Do not call the backend URL directly from the browser.
+- `anonymousAuthProvider` never sends credentials (for example, registration).
+- When the backend moves to JWT (pickcar-API #168), only the login route changes: it stores the token instead of `Basic …`.
 ## Key Screens and Business Rules
  
 - **Search (RF-CON-07):** location and dates required; filters by transmission, category and max daily price; empty state "No vehicles available for the selected dates"; list + map.

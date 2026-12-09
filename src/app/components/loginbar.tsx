@@ -2,7 +2,6 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { deleteCookie } from "cookies-next";
 import { LogOut, Settings, UserRound } from "lucide-react";
 import { useAuth } from "@/app/components/authentication";
 import { Button } from "@/components/ui/button";
@@ -22,8 +21,9 @@ export default function Loginbar() {
     // The session is loaded once by AuthProvider
     const { user, setUser, isLoading } = useAuth();
 
-    function logout() {
-        deleteCookie("MYAPP_AUTH");
+    async function logout() {
+        // The cookie is httpOnly, so only the server can delete it
+        await fetch("/api/auth/logout", { method: "POST" }).catch(() => undefined);
         setUser(null);
         router.push("/");
         // Drop server-rendered pages of the old session from the client router cache

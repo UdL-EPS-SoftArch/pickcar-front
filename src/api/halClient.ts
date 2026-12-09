@@ -1,11 +1,27 @@
 import halfred, {Resource} from "halfred";
 import { parseApiError } from "./apiError";
+// Relative path: the E2E steps load this file with ts-node, which does not know the @/ alias
+import { ANONYMOUS_HEADER, BACKEND_PROXY_PATH } from "../lib/session";
 
 export { ApiError, isApiError } from "./apiError";
 
-const API_BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL || process.env.API_BASE_URL || "http://127.0.0.1:8080";
+/** Backend origin. Only used on the server: browser calls go through /api/backend */
+export const API_BASE_URL = process.env.API_BASE_URL || "http://127.0.0.1:8080";
 
-type AuthSource = { getAuth: () => Promise<string | null> };
+type AuthSource = { getAuth: () => Promise<string | null>; mode?: "session" | "anonymous" };
+
+const inBrowser = typeof window !== "undefined";
+
+/**
+ * Where to send a request. On the server, straight to the backend. In the browser, to the
+ * /api/backend route handler, which adds the httpOnly session cookie (#8). HAL links are
+ * absolute backend URLs, so in the browser only their path is kept.
+ */
+function requestUrl(path: string): string {
+    if (!inBrowser) return path.startsWith("http") ? path : `${API_BASE_URL}${path}`;
+    const relative = path.startsWith("http") ? (({ pathname, search }) => `${pathname}${search}`)(new URL(path)) : path;
+    return `${BACKEND_PROXY_PATH}${relative}`;
+}
 
 export type RequestOptions = {
     /** Extra headers, e.g. `{ "X-Current-Password": "..." }` */
@@ -27,8 +43,9 @@ type Payload = { json: object } | { form: FormData } | undefined;
  * Returns the parsed HAL resource, or an empty resource for 204 / empty bodies.
  */
 async function request(method: string, path: string, authProvider: AuthSource, payload?: Payload, options: RequestOptions = {}): Promise<Resource> {
-    const url = path.startsWith("http") ? path : `${API_BASE_URL}${path}`;
-    const authorization = await authProvider.getAuth();
+    const url = requestUrl(path);
+    // In the browser there are no credentials to read: the proxy adds them
+    const authorization = inBrowser ? null : await authProvider.getAuth();
 
     const headers: Record<string, string> = {
         "Accept": "application/hal+json",
@@ -36,6 +53,7 @@ async function request(method: string, path: string, authProvider: AuthSource, p
         // FormData sets its own multipart Content-Type with the boundary
         ...options.headers,
         ...(authorization ? { Authorization: authorization } : {}),
+        ...(inBrowser && authProvider.mode === "anonymous" ? { [ANONYMOUS_HEADER]: "1" } : {}),
     };
 
     const res = await fetch(url, {

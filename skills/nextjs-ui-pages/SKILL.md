@@ -11,7 +11,7 @@ Guide AI agents to build Next.js 16 App Router pages (`src/app/.../page.tsx`) an
 
 1. **Server Components vs. Client Components**:
    - **Server Components (default)**: Use for read-only list and detail pages (`src/app/<entities>/page.tsx`, `src/app/<entities>/[id]/page.tsx`). Pass `serverAuthProvider` to API services. In Next.js 16 dynamic routes, `params` is a Promise: `props: { params: Promise<{ id: string }> }` -> `(await props.params).id`.
-   - **Client Components (`"use client"`)**: Use for interactive pages with forms, state, or mutations (`src/app/users/[id]/page.tsx`, `src/app/login/page.tsx`). Pass `clientAuthProvider()` to API services, read dynamic params via `useParams()`, and access session state via `useAuth()`.
+   - **Client Components (`"use client"`)**: Use for interactive pages with forms, state, or mutations (`src/app/users/[id]/page.tsx`, `src/app/login/page.tsx`). Pass `clientAuthProvider()` to API services (the HAL client routes the call through `/api/backend`, which adds the httpOnly session cookie), read dynamic params via `useParams()`, and access session state via `useAuth()`.
 
 2. **Forms with `react-hook-form` & shadcn/ui**:
    - Use `useForm<FormValues>()` with `register`, `handleSubmit`, `formState: { errors, isSubmitting }`, and `reset`.

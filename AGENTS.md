@@ -5,7 +5,7 @@ This repository is a **Next.js (App Router) + Spring Data REST (HAL) + Cucumber/
 ## Core Architectural Rules
 - **HAL Hypermedia Client**: Communicate with the Spring Data REST backend via `src/api/halClient.ts` (`getHal`, `postHal`, `mergeHal`, `mergeHalArray`) using `halfred` (`Accept: application/hal+json`).
 - **Typed HAL Entities & Services**: Define domain interfaces in `src/types/<entity>.ts` as `<Entity> = <Entity>Entity & Resource`. Encapsulate backend calls in `src/api/<entity>Api.ts` (`<Entity>Service` injected with `AuthProvider`).
-- **Unified Authentication**: Use `serverAuthProvider` in Server Components and `clientAuthProvider()` in Client Components (`"use client"`) to read the `MYAPP_AUTH` Basic Auth cookie; manage client session state with `useAuth()`.
+- **Unified Authentication**: Use `serverAuthProvider` in Server Components and `clientAuthProvider()` in Client Components (`"use client"`); manage client session state with `useAuth()`. The `MYAPP_AUTH` cookie is httpOnly: browser calls go through the `/api/backend` route handler, which adds it (README → "Authentication"). Never read the cookie or call the backend URL from browser code.
 - **App Router & Forms**: Prefer Server Components for read-only pages (resolving Next.js 16 `await props.params`) and Client Components using `react-hook-form` + shadcn/ui (`@/components/ui/*`) for interactive forms and mutations.
 - **Playwright + Cucumber E2E**: Drive all UI features from Gherkin specs in `tests/e2e/*.feature` and step definitions in `tests/e2e/steps/*.steps.ts` sharing the Playwright `World` (`tests/e2e/support/playwright_world.ts`).
 
