@@ -2,7 +2,12 @@ import { Role } from "@/types/user";
 
 // Which role each area needs (README → "Access rules"). Kept free of server-only
 // imports so proxy.ts can use it too. Must agree with the matcher in src/proxy.ts.
-const AREAS: { prefix: string; role: Role }[] = [
+// "ANY" = any logged-in user. The first matching prefix wins, so specific paths go first.
+export type AreaRole = Role | "ANY";
+
+const AREAS: { prefix: string; role: AreaRole }[] = [
+    // Account settings for every role (#18), inside the driver's /me prefix
+    { prefix: "/me/settings", role: "ANY" },
     { prefix: "/admin", role: "ADMIN" },
     { prefix: "/company", role: "COMPANY_STAFF" },
     { prefix: "/me", role: "DRIVER" },
@@ -20,8 +25,8 @@ export const PATH_HEADER = "x-pickcar-path";
 
 const under = (pathname: string, prefix: string) => pathname === prefix || pathname.startsWith(`${prefix}/`);
 
-/** Role needed to open a path, or null if it is public */
-export function requiredRole(pathname: string): Role | null {
+/** Role needed to open a path ("ANY" = just logged in), or null if it is public */
+export function requiredRole(pathname: string): AreaRole | null {
     if (PUBLIC_PATHS.some((path) => under(pathname, path))) return null;
     return AREAS.find(({ prefix }) => under(pathname, prefix))?.role ?? null;
 }

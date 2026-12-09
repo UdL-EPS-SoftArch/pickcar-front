@@ -67,3 +67,15 @@ export const changePasswordSchema = z.object({
     newPassword: passwordSchema,
 });
 export type ChangePasswordValues = z.infer<typeof changePasswordSchema>;
+
+/** Settings form: the password change plus a confirmation, checked here only */
+export const changePasswordFormSchema = changePasswordSchema
+    .extend({ confirmPassword: z.string() })
+    .refine((values) => values.newPassword === values.confirmPassword, {
+        message: PASSWORDS_DO_NOT_MATCH,
+        path: ["confirmPassword"],
+    });
+export type ChangePasswordFormValues = z.infer<typeof changePasswordFormSchema>;
+
+/** pickcar-API UserEventHandler.requireCurrentPassword (403), also for a wrong current password */
+export const CURRENT_PASSWORD_REJECTED = "Current password is required to change the password";

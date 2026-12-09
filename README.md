@@ -105,6 +105,7 @@ Browser code never sees the user's credentials:
 - **Server Components** call the backend directly with `serverAuthProvider`, which reads the cookie.
 - **Client Components** use `clientAuthProvider()` as before. In the browser the HAL client sends the call to `/api/backend/<path>`, and that route handler adds the cookie and forwards it to the backend. Do not call the backend URL directly from the browser.
 - `anonymousAuthProvider` never sends credentials (for example, registration).
+- `POST /api/auth/password` changes the password and rewrites the cookie with the new credentials, so the session keeps working (`/me/settings`).
 - When the backend moves to JWT (pickcar-API #168), only the login route changes: it stores the token instead of `Basic …`.
 ## Key Screens and Business Rules
  
