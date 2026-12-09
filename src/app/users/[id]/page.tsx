@@ -5,6 +5,7 @@ import { useParams } from "next/navigation";
 import { UsersService } from "@/api/userApi";
 import { clientAuthProvider } from "@/lib/authProvider";
 import { displayName, User } from "@/types/user";
+import { StatusBadge } from "@/components/status-badge";
 
 export default function UserDetailPage() {
     const params = useParams();
@@ -62,7 +63,7 @@ export default function UserDetailPage() {
                             <dt className="font-medium">Role</dt>
                             <dd>{user.role}</dd>
                             <dt className="font-medium">Status</dt>
-                            <dd>{user.status}</dd>
+                            <dd><StatusBadge kind="user" value={user.status} /></dd>
                         </dl>
                     </div>
                 </div>

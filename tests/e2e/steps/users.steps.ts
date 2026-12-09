@@ -32,6 +32,7 @@ Then(
   /^the user page shows role "([^"]*)" and status "([^"]*)"$/,
   async function (role: string, status: string) {
     await expect(this.page.locator('dd').filter({ hasText: new RegExp(`^${role}$`) })).toBeVisible();
-    await expect(this.page.locator('dd').filter({ hasText: new RegExp(`^${status}$`) })).toBeVisible();
+    // The status is shown as a badge with a readable label; data-status keeps the backend value
+    await expect(this.page.locator(`dd [data-testid="status-badge"][data-status="${status}"]`)).toBeVisible();
   },
 );
