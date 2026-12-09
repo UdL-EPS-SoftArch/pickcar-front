@@ -3,62 +3,53 @@
 import React, { useState } from "react";
 import { useForm, SubmitHandler } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useAuth } from "@/app/components/authentication";
-import { deleteCookie, setCookie } from "cookies-next";
 import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
-import { UsersService } from "@/api/userApi";
-import { clientAuthProvider } from "@/lib/authProvider";
-import { User } from "@/types/user";
+import { Role } from "@/types/user";
 import { loginSchema, LoginValues } from "@/lib/validation";
 import { homeFor, safeNextPath } from "@/lib/access";
-import { isApiError } from "@/api/apiError";
 
 // One message for unknown email and wrong password, so the form does not reveal which accounts exist
 const WRONG_CREDENTIALS = "Email or password incorrect";
+// Backend down or failing: not the user's fault
+const SERVER_PROBLEM = "Could not sign in right now, try again later";
+
+/** Asks the server to check the credentials and set the httpOnly session cookie (#8) */
+async function login(email: string, password: string): Promise<Role | undefined> {
+    const res = await fetch("/api/auth/login", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email, password }),
+    });
+    if (res.status === 401) throw new Error(WRONG_CREDENTIALS);
+    if (!res.ok) throw new Error(SERVER_PROBLEM);
+    const { role } = await res.json() as { role?: Role };
+    return role;
+}
 
 export default function LoginPage() {
-    const { setUser } = useAuth();
     const { register, handleSubmit, formState: { errors, isSubmitting } } = useForm<LoginValues>({
         resolver: zodResolver(loginSchema),
         defaultValues: { email: "", password: "" },
     });
     const [ errorMessage, setErrorMessage ] = useState<string | null>(null);
 
-    async function login(email: string, password: string): Promise<User> {
+    const onSubmit: SubmitHandler<LoginValues> = async (data) => {
         setErrorMessage(null);
-        const authorization = `Basic ${btoa(`${email}:${password}`)}`;
-        setCookie("MYAPP_AUTH", authorization, {
-            path: "/",
-            secure: true,
-            sameSite: "strict",
-            httpOnly: false,
-        });
-        const service = new UsersService(clientAuthProvider());
-        const user = await service.getCurrentUser();
-        if (!user) throw new Error("Not authenticated");
-        setUser(user);
-        return user;
-    }
-
-    const onSubmit: SubmitHandler<LoginValues> = (data) => {
-        login(data.email, data.password).then((user) => {
+        try {
+            const role = await login(data.email, data.password);
             // Back to the protected page that sent the user here (only internal paths).
             // Read on submit instead of useSearchParams so the page can stay static.
             const next = safeNextPath(new URLSearchParams(window.location.search).get("next"));
             // Full page load, not router.push: the client router may have cached the redirect
             // to /login that the protected page answered before there was a session
-            window.location.assign(next ?? homeFor(user.role));
-        }).catch((error) => {
-            deleteCookie("MYAPP_AUTH");
-            // 401 = wrong credentials. fetch throws TypeError when the backend is down,
-            // and other statuses are server problems: neither is the user's fault
-            const serverProblem = error instanceof TypeError || (isApiError(error) && error.status !== 401);
-            const wrongCredentials = !serverProblem;
-            setErrorMessage(wrongCredentials ? WRONG_CREDENTIALS : "Could not sign in right now, try again later");
-        });
+            window.location.assign(next ?? homeFor(role));
+        } catch (error) {
+            // fetch throws TypeError when the Next.js server cannot be reached
+            setErrorMessage(error instanceof Error && error.message === WRONG_CREDENTIALS ? WRONG_CREDENTIALS : SERVER_PROBLEM);
+        }
     };
 
     return (

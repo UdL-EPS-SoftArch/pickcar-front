@@ -20,7 +20,7 @@ Guide AI agents to generate TypeScript entity types (`src/types/<entity>.ts`) an
    - Wrap single resources with `mergeHal<T>(resource)` and `_embedded` arrays with `mergeHalArray<T>(embedded)` so returned objects expose both entity properties and Halfred `Resource` methods (`.link(rel)`, `.embeddedArray(rel)`).
 
 3. **Service Classes (`src/api/<entity>Api.ts`)**:
-   - Accept `private authProvider: AuthProvider` in the constructor so the service works in both Server Components (`serverAuthProvider`) and Client Components (`clientAuthProvider()`).
+   - Accept `private authProvider: AuthProvider` in the constructor so the service works in both Server Components (`serverAuthProvider`) and Client Components (`clientAuthProvider()`, whose calls go through the `/api/backend` route handler).
 
 ## Entity Type Template (`src/types/<entity>.ts`)
 

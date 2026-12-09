@@ -1,4 +1,4 @@
-import { deleteHal, getHal, mergeHal, mergeHalArray, patchHal, postHal } from "./halClient";
+import { deleteHal, getHal, isApiError, mergeHal, mergeHalArray, patchHal, postHal } from "./halClient";
 import type { AuthProvider } from "@/lib/authProvider";
 import { NewUser, User, UserProfileChanges } from "@/types/user";
 
@@ -21,13 +21,20 @@ export class UsersService {
         return mergeHal<User>(resource);
     }
 
-    /** The logged-in user, or null when there are no credentials */
+    /** The logged-in user, or null when there is no valid session */
     async getCurrentUser(): Promise<User | null> {
-        if (!await this.authProvider.getAuth()) {
+        // On the server, skip the request when there is no cookie. In the browser the
+        // cookie is httpOnly, so only the backend can tell (401 = no session).
+        if (this.authProvider.mode !== "session" && !await this.authProvider.getAuth()) {
             return null;
         }
-        const resource = await getHal('/identity', this.authProvider);
-        return mergeHal<User>(resource);
+        try {
+            const resource = await getHal('/identity', this.authProvider);
+            return mergeHal<User>(resource);
+        } catch (error) {
+            if (isApiError(error) && error.status === 401) return null;
+            throw error;
+        }
     }
 
     async createUser(user: NewUser): Promise<User> {
