@@ -10,7 +10,7 @@ import { Role, User } from "@/types/user";
  * to the login page and users with another role to /forbidden.
  * UX only: the backend still enforces access on every request.
  */
-export async function requireRole(role: Role): Promise<User> {
+export async function requireRole(role: Role | "ANY"): Promise<User> {
     // Set by src/proxy.ts, so the login page can send the user back here
     const path = (await headers()).get(PATH_HEADER) ?? "/";
 
@@ -21,6 +21,6 @@ export async function requireRole(role: Role): Promise<User> {
         // Wrong or expired credentials behave as logged out
     }
     if (!user) redirect(loginUrl(path));
-    if (user.role !== role) redirect("/forbidden");
+    if (role !== "ANY" && user.role !== role) redirect("/forbidden");
     return user;
 }
