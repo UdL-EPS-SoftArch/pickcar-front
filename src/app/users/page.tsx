@@ -1,35 +1,61 @@
+import type { Metadata } from "next";
 import Link from "next/link";
-import {UsersService} from "@/api/userApi";
-import {serverAuthProvider} from "@/lib/authProvider";
-import {displayName, getUserId} from "@/types/user";
+import { redirect } from "next/navigation";
+import { UsersService } from "@/api/userApi";
+import { isApiError } from "@/api/apiError";
+import { pageFromSearchParam, sizeFromSearchParam, type Page } from "@/api/pagination";
+import { serverAuthProvider } from "@/lib/authProvider";
+import { loginUrl } from "@/lib/access";
+import { displayName, getUserId, User } from "@/types/user";
+import { StatusBadge } from "@/components/status-badge";
+import { Pagination } from "@/components/pagination";
+import { EmptyState } from "@/components/empty-state";
 
-export default async function UsersPage() {
-    const service = new UsersService(serverAuthProvider)
-    const users = await service.getUsers();
+export const metadata: Metadata = { title: "Users" };
+
+type Props = { searchParams: Promise<Record<string, string | string[] | undefined>> };
+
+export default async function UsersPage({ searchParams }: Props) {
+    const params = await searchParams;
+    const request = { page: pageFromSearchParam(params.page), size: sizeFromSearchParam(params.size) };
+
+    let result: Page<User>;
+    try {
+        result = await new UsersService(serverAuthProvider).getUsers(request);
+    } catch (error) {
+        // The backend only lists users to logged-in users
+        if (isApiError(error) && error.status === 401) redirect(loginUrl("/users"));
+        throw error;
+    }
+    const { items: users, page } = result;
+
     return (
-        <div className="flex min-h-screen items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-            <main className="flex min-h-screen w-full max-w-3xl flex-col items-center justify-between py-16 px-16 bg-white dark:bg-black sm:items-start">
-                <div className="flex flex-col items-center w-full gap-6 text-center sm:items-start sm:text-left">
-            <h1 className="text-2xl font-semibold mb-6">Users</h1>
+        <main className="mx-auto w-full max-w-3xl px-4 py-8 sm:px-6">
+            <h1 className="mb-6 font-display text-2xl font-semibold">Users</h1>
 
-            <ul className="space-y-3 w-full">
-                {users.map((user, i) => (
-                    <li
-                        key={i}
-                        className="p-4 w-full border rounded-lg bg-white shadow-sm hover:shadow transition dark:bg-black"
-                    >
-                        <Link className="font-medium" href={`/users/${getUserId(user)}`}>
-                            {displayName(user)}
-                        </Link>
+            {users.length === 0 ? (
+                page.number > 0 && page.totalElements > 0 ? (
+                    <EmptyState title="This page is empty"
+                                description="The list is shorter now than when this link was made."
+                                action={{ label: "Go to the first page", href: "/users" }} />
+                ) : (
+                    <EmptyState title="No users yet" description="Users appear here once they register." />
+                )
+            ) : (
+                <ul className="w-full space-y-3">
+                    {users.map((user) => (
+                        <li key={user.uri ?? user.email} className="rounded-lg border bg-card p-4 shadow-sm">
+                            <div className="flex flex-wrap items-center justify-between gap-2">
+                                <Link className="font-medium" href={`/users/${getUserId(user)}`}>{displayName(user)}</Link>
+                                <StatusBadge kind="user" value={user.status} />
+                            </div>
+                            <p className="text-sm text-muted-foreground">{user.email} · {user.role}</p>
+                        </li>
+                    ))}
+                </ul>
+            )}
 
-                        <div className="text-muted-foreground text-sm">
-                            {user.email} · {user.role} · {user.status}
-                        </div>
-                    </li>
-                ))}
-            </ul>
-                </div>
-            </main>
-        </div>
+            <Pagination page={page} pathname="/users" searchParams={params} />
+        </main>
     );
 }

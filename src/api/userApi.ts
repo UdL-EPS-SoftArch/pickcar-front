@@ -1,4 +1,5 @@
-import { deleteHal, getHal, isApiError, mergeHal, mergeHalArray, patchHal, postHal } from "./halClient";
+import { deleteHal, getHal, isApiError, mergeHal, patchHal, postHal } from "./halClient";
+import { getPage, type Page, type PageRequest } from "./pagination";
 import type { AuthProvider } from "@/lib/authProvider";
 import { NewUser, User, UserProfileChanges } from "@/types/user";
 
@@ -9,10 +10,9 @@ export class UsersService {
     constructor(private authProvider: AuthProvider) {
     }
 
-    async getUsers(): Promise<User[]> {
-        const resource = await getHal('/users', this.authProvider);
-        const embedded = resource.embeddedArray('users') || [];
-        return mergeHalArray<User>(embedded);
+    /** One page of users (zero-based `page`) */
+    async getUsers(request: PageRequest = {}): Promise<Page<User>> {
+        return getPage<User>('/users', 'users', request, this.authProvider);
     }
 
     /** @param id numeric user id (see getUserId) */
