@@ -37,3 +37,14 @@ When('I logout', async function () {
 When(/^I click the link "([^"]*)"$/, async function (label: string) {
   await this.page.getByRole('link', { name: label, exact: true }).first().click();
 });
+
+Then('I should see the email verification banner', async function () {
+  await expect(this.page.getByTestId('email-verification-banner')).toContainText('Verify your email to book');
+});
+
+Then('I should not see the email verification banner', async function () {
+  // Wait for the session to load first, so "not visible" is not just "not loaded yet"
+  const sessionLoaded = this.page.getByTestId('current-user').or(this.page.getByRole('link', { name: 'Login', exact: true }));
+  await expect(sessionLoaded.first()).toBeVisible();
+  await expect(this.page.getByTestId('email-verification-banner')).toHaveCount(0);
+});

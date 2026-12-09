@@ -3,6 +3,7 @@ import { DM_Sans, Outfit } from "next/font/google";
 import "./globals.css";
 import Navbar from "@/app/components/navbar";
 import Footer from "@/app/components/footer";
+import EmailVerificationBanner from "@/app/components/email-verification-banner";
 import {AuthProvider} from "@/app/components/authentication";
 import { BRAND_NAME, BRAND_TAGLINE } from "@/lib/brand";
 
@@ -38,6 +39,7 @@ export default function RootLayout({
         <AuthProvider>
           <div className="flex min-h-screen flex-col">
             <Navbar />
+            <EmailVerificationBanner />
             <div className="flex-1">{children}</div>
             <Footer />
           </div>

@@ -8,7 +8,8 @@ Given(/^I am logged in as "([^"]*)" with password "([^"]*)"$/, async function (e
   await this.page.fill('#email', email);
   await this.page.fill('#password', password);
   await this.page.click('button[type="submit"]');
-  await this.page.waitForURL(/\/users\/\d+$/);
+  // Each role lands on its own home (#16): just wait to leave the login page
+  await this.page.waitForURL((url: URL) => url.pathname !== '/login');
 });
 
 Given(/^I use a screen (\d+) pixels wide$/, async function (width: string) {

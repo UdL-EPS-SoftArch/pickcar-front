@@ -47,3 +47,15 @@ export function loginUrl(path: string): string {
     const next = safeNextPath(path);
     return next && next !== "/" ? `/login?next=${encodeURIComponent(next)}` : "/login";
 }
+
+// Page each role lands on after login (README → "Routes by Role")
+const HOME_BY_ROLE: Record<Role, string> = {
+    DRIVER: "/search",
+    COMPANY_STAFF: "/company/bookings",
+    ADMIN: "/admin",
+};
+
+/** Where to go after login when there is no ?next= */
+export function homeFor(role: Role | null | undefined): string {
+    return role ? HOME_BY_ROLE[role] : "/";
+}

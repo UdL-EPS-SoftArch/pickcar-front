@@ -1,7 +1,6 @@
 "use client";
 
 import React, { useState } from "react";
-import { useRouter } from "next/navigation";
 import { useForm, SubmitHandler } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useAuth } from "@/app/components/authentication";
@@ -12,12 +11,15 @@ import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
 import { UsersService } from "@/api/userApi";
 import { clientAuthProvider } from "@/lib/authProvider";
-import { getUserId, User } from "@/types/user";
+import { User } from "@/types/user";
 import { loginSchema, LoginValues } from "@/lib/validation";
-import { safeNextPath } from "@/lib/access";
+import { homeFor, safeNextPath } from "@/lib/access";
+import { isApiError } from "@/api/apiError";
+
+// One message for unknown email and wrong password, so the form does not reveal which accounts exist
+const WRONG_CREDENTIALS = "Email or password incorrect";
 
 export default function LoginPage() {
-    const router = useRouter();
     const { setUser } = useAuth();
     const { register, handleSubmit, formState: { errors, isSubmitting } } = useForm<LoginValues>({
         resolver: zodResolver(loginSchema),
@@ -46,11 +48,16 @@ export default function LoginPage() {
             // Back to the protected page that sent the user here (only internal paths).
             // Read on submit instead of useSearchParams so the page can stay static.
             const next = safeNextPath(new URLSearchParams(window.location.search).get("next"));
-            // Redirect by role comes in #16; for now go to the user's own page
-            router.push(next ?? `/users/${getUserId(user)}`);
-        }).catch(() => {
+            // Full page load, not router.push: the client router may have cached the redirect
+            // to /login that the protected page answered before there was a session
+            window.location.assign(next ?? homeFor(user.role));
+        }).catch((error) => {
             deleteCookie("MYAPP_AUTH");
-            setErrorMessage("Login failed");
+            // 401 = wrong credentials. fetch throws TypeError when the backend is down,
+            // and other statuses are server problems: neither is the user's fault
+            const serverProblem = error instanceof TypeError || (isApiError(error) && error.status !== 401);
+            const wrongCredentials = !serverProblem;
+            setErrorMessage(wrongCredentials ? WRONG_CREDENTIALS : "Could not sign in right now, try again later");
         });
     };
 
@@ -65,7 +72,7 @@ export default function LoginPage() {
                         <CardContent>
                             <form onSubmit={handleSubmit(onSubmit)} className="grid gap-4" noValidate>
                                 {errorMessage && ( // Display error message if present
-                                    <p className="text-sm text-red-600 mt-1">{errorMessage}</p>
+                                    <p role="alert" className="text-sm text-red-600 mt-1">{errorMessage}</p>
                                 )}
                                 <div>
                                     <Label htmlFor="email">Email</Label>
