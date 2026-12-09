@@ -123,7 +123,7 @@ Browser code never sees the user's credentials:
 | `FileUploader` | File type (JPG/PNG/PDF), size, front/back sides and errors |
 | `PhotoStepCapture` | Guided photos by angle for inspections |
 | `PriceBreakdown` | Rate, extras, taxes, total and deposit |
-| `DateTimeRangePicker` | Pickup and return dates with validation |
+| `DateTimeRangePicker` | Pickup and return dates with validation (`dateRangeShape` + `refineDateRange`, send with `toZonedIso()`) |
 | `RejectionBanner` | Shows the rejection reason (driver, company, vehicle) |
 | `NotificationBell` | List, mark as read, preferences by type and channel (mandatory ones locked, `MARKETING` off by default) |
  
