@@ -125,6 +125,8 @@ Browser code never sees the user's credentials:
 | `PriceBreakdown` | Rate, extras, taxes, total and deposit |
 | `DateTimeRangePicker` | Pickup and return dates with validation (`dateRangeShape` + `refineDateRange`, send with `toZonedIso()`) |
 | `RejectionBanner` | Shows the rejection reason (driver, company, vehicle) |
+| `Pagination` + `getPage()` | Spring Data REST pages; `?page=` (one-based) kept in the URL |
+| `EmptyState` | Title, description and optional action instead of an empty list |
 | `NotificationBell` | List, mark as read, preferences by type and channel (mandatory ones locked, `MARKETING` off by default) |
  
 ## Roadmap
