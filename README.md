@@ -77,7 +77,7 @@ tests/
  
 `User`, `DriverProfile`, `Document`, `Company`, `PickupPoint`, `Vehicle`, `Booking`, `Payment`, `Inspection`, `InspectionPhoto`, `Incident`, `Notification`, `AuditLog`.
  
-Money is always stored in **cents** (`dailyPriceCents`, `totalCents`, `depositCents`…) and formatted in the UI as `cents / 100`.
+Money is always stored in **cents** (`dailyPriceCents`, `totalCents`, `depositCents`…). Show it with `<Money cents={…} />` or `formatCents()` and read inputs with `parseEurosToCents()` (`src/lib/money.ts`), so amounts never travel to the backend as floats. Show statuses with `<StatusBadge kind="booking" value={…} />` and rejections with `<RejectionBanner />`.
  
 ## Routes by Role
  
