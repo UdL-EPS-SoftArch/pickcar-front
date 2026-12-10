@@ -18,6 +18,8 @@ Next.js (App Router) client for **PickCar**, a car rental platform with three ro
  
 ## Getting Started
  
+Requires **Node.js 22 or newer** (`engines` in `package.json`; Cucumber 13 needs 22+, Next.js 16 needs 20.9+). CI uses Node 24, the version in `.nvmrc`: with nvm, run `nvm use` in this folder.
+
 1. Start the PickCar Spring Boot backend on `http://127.0.0.1:8080`.
 2. Install dependencies and run the Next.js development server:
 ```bash
