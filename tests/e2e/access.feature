@@ -9,22 +9,22 @@ Feature: Access by role
     And the page heading is "My bookings"
 
   Scenario: A driver opening the admin area sees Access denied
-    Given I am logged in as "demo@sample.app" with password "password"
+    Given I am logged in as a driver
     When I open the page "/admin"
     Then I should see the access denied page
 
   Scenario: A driver opening the company area sees Access denied
-    Given I am logged in as "demo@sample.app" with password "password"
+    Given I am logged in as a driver
     When I open the page "/company/bookings"
     Then I should see the access denied page
 
   Scenario: An admin opening the driver area sees Access denied
-    Given I am logged in as "admin@sample.app" with password "password"
+    Given I am logged in as an admin
     When I open the page "/me/bookings"
     Then I should see the access denied page
 
   Scenario: An admin can open the admin area
-    Given I am logged in as "admin@sample.app" with password "password"
+    Given I am logged in as an admin
     When I open the page "/admin"
     Then the page heading is "Admin dashboard"
 

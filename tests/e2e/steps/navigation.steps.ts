@@ -3,15 +3,6 @@ import { expect } from '@playwright/test';
 
 const list = (labels: string) => labels.split(',').map((label) => label.trim());
 
-Given(/^I am logged in as "([^"]*)" with password "([^"]*)"$/, async function (email: string, password: string) {
-  await this.page.goto('http://localhost:3000/login');
-  await this.page.fill('#email', email);
-  await this.page.fill('#password', password);
-  await this.page.click('button[type="submit"]');
-  // Each role lands on its own home (#16): just wait to leave the login page
-  await this.page.waitForURL((url: URL) => url.pathname !== '/login');
-});
-
 Given(/^I use a screen (\d+) pixels wide$/, async function (width: string) {
   await this.page.setViewportSize({ width: Number(width), height: 740 });
 });

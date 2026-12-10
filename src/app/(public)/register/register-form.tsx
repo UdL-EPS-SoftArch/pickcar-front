@@ -13,6 +13,7 @@ import { UsersService } from "@/api/userApi";
 import { isApiError } from "@/api/halClient";
 import { anonymousAuthProvider } from "@/lib/authProvider";
 import { useAuth } from "@/app/components/authentication";
+import { useHydrated } from "@/lib/use-hydrated";
 import {
     applyApiFieldErrors,
     driverRegistrationSchema,
@@ -44,6 +45,8 @@ function Field({ id, label, error, hint, children }: FieldProps) {
 }
 
 export default function RegisterForm() {
+    // Submit stays disabled until hydration, so the browser never submits natively (#13)
+    const hydrated = useHydrated();
     const router = useRouter();
     const { user, isLoading } = useAuth();
     const [formError, setFormError] = useState<string | null>(null);
@@ -103,7 +106,7 @@ export default function RegisterForm() {
                 </p>
             </CardHeader>
             <CardContent>
-                <form onSubmit={handleSubmit(onSubmit)} className="grid gap-4" noValidate>
+                <form method="post" onSubmit={handleSubmit(onSubmit)} className="grid gap-4" noValidate>
                     <Field id="email" label="Email" error={errors.email?.message}>
                         <Input
                             id="email"
@@ -162,7 +165,7 @@ export default function RegisterForm() {
                         <p role="alert" className="text-sm text-red-600">{formError}</p>
                     )}
 
-                    <Button type="submit" className="mt-2" disabled={isSubmitting}>
+                    <Button type="submit" className="mt-2" disabled={!hydrated || isSubmitting}>
                         {isSubmitting ? "Creating account..." : "Create account"}
                     </Button>
 

@@ -8,6 +8,7 @@ import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { changePasswordFormSchema, type ChangePasswordFormValues } from "@/lib/validation";
 import { describedBy, Field, FormMessage } from "./form-parts";
+import { useHydrated } from "@/lib/use-hydrated";
 
 type Failure = { message?: string; fieldErrors?: Record<string, string> };
 
@@ -16,6 +17,8 @@ type Failure = { message?: string; fieldErrors?: Record<string, string> };
  * httpOnly session cookie, so the user stays logged in with the new password.
  */
 export function PasswordForm() {
+    // Submit stays disabled until hydration, so the browser never submits natively (#13)
+    const hydrated = useHydrated();
     const [message, setMessage] = useState<{ kind: "success" | "error"; text: string } | null>(null);
     const { register, handleSubmit, setError, reset, formState: { errors, isSubmitting } } = useForm<ChangePasswordFormValues>({
         resolver: zodResolver(changePasswordFormSchema),
@@ -55,7 +58,7 @@ export function PasswordForm() {
         <Card>
             <CardHeader><CardTitle>Password</CardTitle></CardHeader>
             <CardContent>
-                <form onSubmit={handleSubmit(onSubmit)} noValidate aria-label="Password" className="grid gap-4">
+                <form method="post" onSubmit={handleSubmit(onSubmit)} noValidate aria-label="Password" className="grid gap-4">
                     <Field id="currentPassword" label="Current password" error={errors.currentPassword?.message}>
                         <Input id="currentPassword" type="password" autoComplete="current-password"
                                {...describedBy("currentPassword", errors.currentPassword?.message)} {...register("currentPassword")} />
@@ -69,7 +72,7 @@ export function PasswordForm() {
                                {...describedBy("confirmPassword", errors.confirmPassword?.message)} {...register("confirmPassword")} />
                     </Field>
                     <FormMessage message={message} />
-                    <Button type="submit" disabled={isSubmitting} className="justify-self-start">
+                    <Button type="submit" disabled={!hydrated || isSubmitting} className="justify-self-start">
                         {isSubmitting ? "Changing…" : "Change password"}
                     </Button>
                 </form>

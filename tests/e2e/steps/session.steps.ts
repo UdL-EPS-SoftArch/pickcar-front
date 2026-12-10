@@ -2,7 +2,7 @@ import { When, Then } from '@cucumber/cucumber';
 import { expect } from '@playwright/test';
 import type { Page } from 'playwright';
 
-const BASE = 'http://localhost:3000';
+import { BASE_URL as BASE } from '../support/config';
 const SESSION_COOKIE = 'MYAPP_AUTH';
 
 async function sessionCookie(page: Page) {
@@ -45,4 +45,17 @@ When(/^another site sends a POST to "([^"]*)"$/, async function (path: string) {
 
 Then(/^the response status is (\d+)$/, async function (status: string) {
   expect(this.lastStatus).toBe(Number(status));
+});
+
+// Before hydration a submit would be native: with GET the password would end up in the URL
+When(/^I load the HTML of the page "([^"]*)" without running scripts$/, async function (path: string) {
+  const res = await this.page.request.get(`${BASE}${path}`);
+  this.html = await res.text();
+});
+
+Then('the form uses POST and its submit button starts disabled', async function () {
+  const form = /<form[^>]*>/.exec(this.html)?.[0] ?? '';
+  expect(form).toContain('method="post"');
+  const submit = /<button[^>]*type="submit"[^>]*>/.exec(this.html)?.[0] ?? '';
+  expect(submit).toMatch(/\sdisabled(=""|\s|>)/);
 });

@@ -14,10 +14,6 @@ When('I go to the previous page', async function () {
   await this.page.getByRole('navigation', { name: 'Pagination' }).getByRole('link', { name: 'Previous' }).click();
 });
 
-When('I reload the page', async function () {
-  await this.page.reload();
-});
-
 Then(/^I see the empty state "([^"]*)"$/, async function (title: string) {
   await expect(this.page.getByTestId('empty-state')).toContainText(title);
 });

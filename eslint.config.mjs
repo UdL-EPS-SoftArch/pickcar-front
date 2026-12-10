@@ -12,6 +12,8 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // CI checks the backend out here to run the E2E suite against it
+    "pickcar-API/**",
   ]),
 ]);
 

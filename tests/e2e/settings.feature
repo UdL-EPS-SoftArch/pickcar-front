@@ -37,13 +37,13 @@ Feature: Account settings
     Then I should be on the page "/search"
 
   Scenario: The new password must be confirmed
-    Given I am logged in as "demo@sample.app" with password "password"
+    Given I am logged in as a driver
     When I open the page "/me/settings"
     And I change the password from "password" to "newpassword1" confirmed as "newpassword2"
     Then I should see the field error "Passwords do not match"
 
   Scenario: Every role can open the settings
-    Given I am logged in as "admin@sample.app" with password "password"
+    Given I am logged in as an admin
     When I open the page "/me/settings"
     Then the page heading is "Settings"
 

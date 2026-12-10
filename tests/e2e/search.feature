@@ -3,7 +3,7 @@ Feature: Search results
   Every filter lives in the address (RF-CON-07, pickcar-API VehicleSearch.feature).
 
   Background:
-    Given I am logged in as "demo@sample.app" with password "password"
+    Given I am logged in as a driver
 
   Scenario: No available vehicles shows the empty state
     When I open the search for "Lleida" from 1 days to 3 days from now
