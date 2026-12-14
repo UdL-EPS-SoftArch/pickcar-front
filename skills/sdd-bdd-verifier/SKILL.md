@@ -10,7 +10,7 @@ This skill provides AI agents with E2E test execution, build verification, and t
 ## Prerequisites
 Before running E2E tests, ensure both servers are running:
 1. **Spring Boot Backend ([`spring-template`](https://github.com/UdL-EPS-SoftArch/spring-template))**: listening on `http://127.0.0.1:8080` (default profile seeds user `"demo"` / `"password"`).
-2. **Next.js Frontend (`react-template`)**: listening on `http://localhost:3000` (`npm run dev` or `npm run build && npm run start`).
+2. **Next.js Frontend (`pickcar-front`)**: listening on `http://localhost:3000` (`npm run dev` or `npm run build && npm run start`).
 
 ## Verification Commands
 ```bash

@@ -2,52 +2,26 @@
 
 import React, { useEffect, useState } from "react";
 import { useParams } from "next/navigation";
-import Link from "next/link";
-import { useForm, SubmitHandler } from "react-hook-form";
 import { UsersService } from "@/api/userApi";
-import { RecordService } from "@/api/recordApi";
 import { clientAuthProvider } from "@/lib/authProvider";
-import { Record } from "@/types/record";
-import { User } from "@/types/user";
-import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { Textarea } from "@/components/ui/textarea";
-import { Button } from "@/components/ui/button";
-
-type FormValues = {
-    name: string;
-    description: string;
-};
+import { displayName, User } from "@/types/user";
+import { StatusBadge } from "@/components/status-badge";
 
 export default function UserDetailPage() {
     const params = useParams();
     const userId = params?.id as string;
 
     const [user, setUser] = useState<User | null>(null);
-    const [records, setRecords] = useState<Record[]>([]);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState<string | null>(null);
 
-    const {
-        register,
-        handleSubmit,
-        formState: { errors, isSubmitting },
-        reset,
-    } = useForm<FormValues>();
-
     useEffect(() => {
-        async function fetchData() {
+        async function fetchUser() {
             setLoading(true);
             setError(null);
             try {
-                const authProvider = clientAuthProvider();
-                const userService = new UsersService(authProvider);
-                const recordService = new RecordService(authProvider);
-                const userData = await userService.getUserById(userId);
-                setUser(userData);
-                const recordsData = await recordService.getRecordsByOwnedBy(userData);
-                setRecords(recordsData);
+                const userService = new UsersService(clientAuthProvider());
+                setUser(await userService.getUserById(userId));
             } catch (err) {
                 console.error(err);
                 setError("Failed to load user data.");
@@ -55,24 +29,8 @@ export default function UserDetailPage() {
                 setLoading(false);
             }
         }
-        fetchData();
+        fetchUser();
     }, [userId]);
-
-    const onSubmit: SubmitHandler<FormValues> = async (data) => {
-        try {
-            const authProvider = clientAuthProvider();
-            const recordService = new RecordService(authProvider);
-            const newRecord = await recordService.createRecord({
-                name: data.name,
-                description: data.description || undefined,
-            } as Record);
-            setRecords((prev) => [...prev, newRecord]);
-            reset();
-        } catch (err) {
-            console.error(err);
-            setError("Failed to create record.");
-        }
-    };
 
     if (loading) {
         return (
@@ -85,7 +43,7 @@ export default function UserDetailPage() {
     if (!user) {
         return (
             <div className="flex min-h-screen items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-                <p>User not found.</p>
+                <p>{error ?? "User not found."}</p>
             </div>
         );
     }
@@ -96,76 +54,17 @@ export default function UserDetailPage() {
                 className="flex min-h-screen w-full max-w-3xl flex-col items-center justify-between py-16 px-16 bg-white dark:bg-black sm:items-start">
                 <div className="flex flex-col items-center w-full gap-6 text-center sm:items-start sm:text-left">
                     <div className="space-y-4 w-full">
-                        <h1 className="text-2xl font-semibold">{user.username}</h1>
+                        <h1 className="text-2xl font-semibold">{displayName(user)}</h1>
 
-                        {user.email && (
-                            <p className="text-gray-700">
-                                <strong>Email:</strong> {user.email}
-                            </p>
-                        )}
-
-                        {/* New Record Form */}
-                        <Card className="w-full">
-                            <CardHeader>
-                                <CardTitle>Add New Record</CardTitle>
-                            </CardHeader>
-                            <CardContent>
-                                <form onSubmit={handleSubmit(onSubmit)} className="grid gap-4">
-                                    <div>
-                                        <Label htmlFor="name">Name</Label>
-                                        <Input
-                                            id="name"
-                                            {...register("name", { required: "Name is required" })}
-                                        />
-                                        {errors.name && (
-                                            <p className="text-sm text-red-600 mt-1">{errors.name.message}</p>
-                                        )}
-                                    </div>
-
-                                    <div>
-                                        <Label htmlFor="description">Description</Label>
-                                        <Textarea
-                                            id="description"
-                                            {...register("description")}
-                                        />
-                                    </div>
-
-                                    <Button type="submit" disabled={isSubmitting}>
-                                        {isSubmitting ? "Creating..." : "Add Record"}
-                                    </Button>
-                                </form>
-                            </CardContent>
-                        </Card>
-
-                        {error && (
-                            <p className="text-sm text-red-600">{error}</p>
-                        )}
-
-                        <h2 className="text-xl font-semibold mt-8">Records</h2>
-
-                        {records.length === 0 ? (
-                            <p className="text-sm text-muted-foreground">No records created by the user yet.</p>
-                        ) : (
-                            <div className="space-y-3 w-full">
-                                {records.map((record, i) => (
-                                    <Card key={i} className="w-full">
-                                        <CardHeader>
-                                            <CardTitle>
-                                                <Link href={record.uri} className="hover:underline">
-                                                    {record.name}
-                                                </Link>
-                                            </CardTitle>
-                                            {record.description && (
-                                                <p className="text-sm text-muted-foreground line-clamp-1 mt-1">
-                                                    {record.description}
-                                                </p>
-                                            )}
-                                        </CardHeader>
-                                    </Card>
-                                ))}
-                            </div>
-                        )}
-
+                        <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-sm">
+                            <dt className="font-medium">Email</dt>
+                            <dd>{user.email}</dd>
+                            {user.phone && (<><dt className="font-medium">Phone</dt><dd>{user.phone}</dd></>)}
+                            <dt className="font-medium">Role</dt>
+                            <dd>{user.role}</dd>
+                            <dt className="font-medium">Status</dt>
+                            <dd><StatusBadge kind="user" value={user.status} /></dd>
+                        </dl>
                     </div>
                 </div>
             </main>

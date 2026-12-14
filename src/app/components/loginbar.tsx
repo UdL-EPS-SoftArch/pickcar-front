@@ -2,72 +2,84 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect } from "react";
-import { clientAuthProvider } from "@/lib/authProvider";
-import { UsersService } from "@/api/userApi";
-import { deleteCookie } from "cookies-next";
+import { LogOut, Settings, UserRound } from "lucide-react";
 import { useAuth } from "@/app/components/authentication";
-import { Avatar } from "@/components/ui/avatar";
-import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { faUser } from "@fortawesome/free-solid-svg-icons";
+import { Button } from "@/components/ui/button";
+import {
+    DropdownMenu,
+    DropdownMenuContent,
+    DropdownMenuItem,
+    DropdownMenuLabel,
+    DropdownMenuSeparator,
+    DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import { displayName, getUserId } from "@/types/user";
 
+/** Login/Register buttons when logged out, user menu when logged in */
 export default function Loginbar() {
     const router = useRouter();
+    // The session is loaded once by AuthProvider
+    const { user, setUser, isLoading } = useAuth();
 
-    function logout() {
-        deleteCookie("MYAPP_AUTH");
+    async function logout() {
+        // The cookie is httpOnly, so only the server can delete it
+        await fetch("/api/auth/logout", { method: "POST" }).catch(() => undefined);
         setUser(null);
         router.push("/");
+        // Drop server-rendered pages of the old session from the client router cache
+        router.refresh();
     }
 
-    const {user, setUser} = useAuth();
+    if (isLoading) {
+        return <div className="h-8 w-32" aria-hidden="true" />;
+    }
 
-    useEffect(() => {
-        let mounted = true;
-
-        async function load() {
-            try {
-                const service = new UsersService(clientAuthProvider());
-                const user = await service.getCurrentUser();
-                setUser(user ?? null);
-            } catch {
-                if (mounted) setUser(null);
-            }
-        }
-
-        load();
-        return () => {
-            mounted = false;
-        };
-    }, []);
-
-    if (user) {
+    if (!user) {
+        // Below md these live in the mobile menu
         return (
-            <div className="flex items-center gap-5">
-                <div className="flex items-center gap-2">
-                    <Avatar className="rounded-lg flex items-center justify-center bg-gray-200">
-                        <FontAwesomeIcon icon={faUser} className="h-4 w-4"/>
-                    </Avatar>
-                    <Link href={`/users/${user.username}`}
-                          className="text-blue-600 text-md font-medium"> {user.username ?? "User"} </Link>
-                </div>
-                <button
-                    onClick={logout}
-                    className="inline-flex items-center px-3 py-1.5 bg-blue-600 text-white rounded text-sm hover:bg-blue-700"
-                >
-                    Logout
-                </button>
+            <div className="hidden md:flex items-center gap-2">
+                <Button asChild variant="ghost" size="sm">
+                    <Link href="/login">Login</Link>
+                </Button>
+                <Button asChild size="sm">
+                    <Link href="/register">Register</Link>
+                </Button>
             </div>
         );
     }
 
-    return (
-        <div className="flex items-center gap-2">
-            <Link href="/login"
-                  className="inline-flex items-center px-3 py-1.5 bg-blue-600 text-white rounded text-sm hover:bg-blue-700"> Login </Link>
-            <Link href="/users/register"
-                  className="inline-flex items-center px-3 py-1.5 bg-blue-600 text-white rounded text-sm hover:bg-blue-700"> Register </Link>
-        </div>
-    )
+    const name = displayName(user);
+    const initial = name.charAt(0).toUpperCase();
 
+    return (
+        <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+                <Button variant="ghost" size="sm" data-testid="current-user" aria-label={`User menu for ${name}`}
+                        className="gap-2 px-2">
+                    <span aria-hidden="true"
+                          className="flex size-7 items-center justify-center rounded-lg bg-secondary text-secondary-foreground text-sm font-semibold">
+                        {initial}
+                    </span>
+                    <span className="hidden sm:inline max-w-40 truncate font-medium">{name}</span>
+                </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end" className="w-56">
+                <DropdownMenuLabel className="font-normal">
+                    <p className="truncate font-medium">{name}</p>
+                    <p className="truncate text-xs text-muted-foreground">{user.email}</p>
+                </DropdownMenuLabel>
+                <DropdownMenuSeparator />
+                <DropdownMenuItem asChild>
+                    <Link href={`/users/${getUserId(user)}`}><UserRound /> My profile</Link>
+                </DropdownMenuItem>
+                <DropdownMenuItem asChild>
+                    <Link href="/me/settings"><Settings /> Settings</Link>
+                </DropdownMenuItem>
+                <DropdownMenuSeparator />
+                <DropdownMenuItem onSelect={logout}>
+                    <LogOut /> Logout
+                </DropdownMenuItem>
+            </DropdownMenuContent>
+        </DropdownMenu>
+    );
 }

@@ -1,4 +1,9 @@
 
+[![Open Issues](https://img.shields.io/github/issues-raw/UdL-EPS-SoftArch/pickcar-front?logo=github)](https://github.com/UdL-EPS-SoftArch/pickcar-front/issues)
+[![CI/CD](https://github.com/UdL-EPS-SoftArch/pickcar-front/actions/workflows/ci-cd.yml/badge.svg)](https://github.com/UdL-EPS-SoftArch/pickcar-front/actions)
+[![Cucumber Reports](https://img.shields.io/badge/cucumber-reports-brightgreen)](https://UdL-EPS-SoftArch.github.io/pickcar-front/reports/results.html)
+[![Deployment status](https://img.shields.io/github/deployments/UdL-EPS-SoftArch/pickcar-front/github-pages?label=deployment)](https://react-template-sage.vercel.app)
+
 # PickCar — Frontend
  
 Next.js (App Router) client for **PickCar**, a car rental platform with three roles: **Driver**, **Company** and **Admin**. It consumes the PickCar Spring Data REST (HAL+JSON) backend, built from the [`spring-template`](https://github.com/UdL-EPS-SoftArch/spring-template), and uses shadcn/ui, `react-hook-form`, and Cucumber + Playwright E2E BDD testing.
@@ -72,7 +77,7 @@ tests/
  
 `User`, `DriverProfile`, `Document`, `Company`, `PickupPoint`, `Vehicle`, `Booking`, `Payment`, `Inspection`, `InspectionPhoto`, `Incident`, `Notification`, `AuditLog`.
  
-Money is always stored in **cents** (`dailyPriceCents`, `totalCents`, `depositCents`…) and formatted in the UI as `cents / 100`.
+Money is always stored in **cents** (`dailyPriceCents`, `totalCents`, `depositCents`…). Show it with `<Money cents={…} />` or `formatCents()` and read inputs with `parseEurosToCents()` (`src/lib/money.ts`), so amounts never travel to the backend as floats. Show statuses with `<StatusBadge kind="booking" value={…} />` and rejections with `<RejectionBanner />`.
  
 ## Routes by Role
  
@@ -91,6 +96,17 @@ Money is always stored in **cents** (`dailyPriceCents`, `totalCents`, `depositCe
 - **By role:** each area is only for its role; otherwise show "Access denied".
 - **By `verificationStatus`:** a `PENDING` or `REJECTED` driver can search but cannot book. Show a banner with the rejection reason.
 - **By `companyRole`:** only `OWNER` and `FLEET_MANAGER` can manage the fleet. `AGENT` and `ACCOUNTANT` get read-only access.
+
+### Authentication
+
+Browser code never sees the user's credentials:
+
+- `POST /api/auth/login` checks email and password against the backend (`/identity`) and stores the `Authorization` value in the `MYAPP_AUTH` cookie: `httpOnly`, `Secure`, `SameSite=Strict`, 8 hours. `POST /api/auth/logout` deletes it.
+- **Server Components** call the backend directly with `serverAuthProvider`, which reads the cookie.
+- **Client Components** use `clientAuthProvider()` as before. In the browser the HAL client sends the call to `/api/backend/<path>`, and that route handler adds the cookie and forwards it to the backend. Do not call the backend URL directly from the browser.
+- `anonymousAuthProvider` never sends credentials (for example, registration).
+- `POST /api/auth/password` changes the password and rewrites the cookie with the new credentials, so the session keeps working (`/me/settings`).
+- When the backend moves to JWT (pickcar-API #168), only the login route changes: it stores the token instead of `Basic …`.
 ## Key Screens and Business Rules
  
 - **Search (RF-CON-07):** location and dates required; filters by transmission, category and max daily price; empty state "No vehicles available for the selected dates"; list + map.
@@ -108,8 +124,10 @@ Money is always stored in **cents** (`dailyPriceCents`, `totalCents`, `depositCe
 | `FileUploader` | File type (JPG/PNG/PDF), size, front/back sides and errors |
 | `PhotoStepCapture` | Guided photos by angle for inspections |
 | `PriceBreakdown` | Rate, extras, taxes, total and deposit |
-| `DateTimeRangePicker` | Pickup and return dates with validation |
+| `DateTimeRangePicker` | Pickup and return dates with validation (`dateRangeShape` + `refineDateRange`, send with `toZonedIso()`) |
 | `RejectionBanner` | Shows the rejection reason (driver, company, vehicle) |
+| `Pagination` + `getPage()` | Spring Data REST pages; `?page=` (one-based) kept in the URL |
+| `EmptyState` | Title, description and optional action instead of an empty list |
 | `NotificationBell` | List, mark as read, preferences by type and channel (mandatory ones locked, `MARKETING` off by default) |
  
 ## Roadmap
