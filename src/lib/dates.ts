@@ -56,3 +56,13 @@ export function dateRangeErrors(pickup: string, dropoff: string, now: Date = new
 
     return errors;
 }
+
+// English UI until #50 decides the language
+const dateTimeFormat = new Intl.DateTimeFormat("en-GB", { dateStyle: "medium", timeStyle: "short" });
+
+/** ISO 8601 instant -> "10 Dec 2026, 10:00" in local time. Text that is not a date is returned as it is */
+export function formatDateTime(iso: string | null | undefined): string {
+    if (!iso) return "—";
+    const date = new Date(iso);
+    return Number.isNaN(date.getTime()) ? iso : dateTimeFormat.format(date);
+}
