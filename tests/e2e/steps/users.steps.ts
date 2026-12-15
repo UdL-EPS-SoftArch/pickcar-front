@@ -1,7 +1,7 @@
 import { Given, When, Then } from '@cucumber/cucumber';
 import { expect } from '@playwright/test';
 
-const API_BASE_URL = process.env.API_BASE_URL || 'http://127.0.0.1:8080';
+import { API_BASE_URL } from '../support/config';
 
 // Creates the user through the API. A 409 means it already exists, which is fine
 // because scenarios only need it to be there.

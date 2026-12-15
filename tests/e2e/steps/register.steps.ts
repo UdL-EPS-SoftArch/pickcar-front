@@ -2,7 +2,7 @@ import { Given, When, Then } from '@cucumber/cucumber';
 import { expect } from '@playwright/test';
 import type { Page } from 'playwright';
 
-const BASE_URL = 'http://localhost:3000';
+import { BASE_URL } from '../support/config';
 
 type RegisterWorld = { page: Page; newEmail?: string };
 
@@ -61,10 +61,6 @@ Then('the registration form has no role field', async function (this: RegisterWo
 Then('I should see the check your email page', async function (this: RegisterWorld) {
   await expect(this.page).toHaveURL(`${BASE_URL}/register/check-email`);
   await expect(this.page.locator('h1')).toHaveText('Check your email');
-});
-
-Then(/^I should see the field error "([^"]*)"$/, async function (this: RegisterWorld, message: string) {
-  await expect(this.page.getByText(message, { exact: true })).toBeVisible();
 });
 
 Then('I am still on the registration page', async function (this: RegisterWorld) {

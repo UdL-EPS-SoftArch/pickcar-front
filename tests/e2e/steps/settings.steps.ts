@@ -1,5 +1,6 @@
 import { When, Then } from '@cucumber/cucumber';
 import { expect } from '@playwright/test';
+import { BASE_URL } from '../support/config';
 import type { Page } from 'playwright';
 
 type SettingsWorld = { page: Page; apiUser?: { email: string } };
@@ -8,7 +9,7 @@ type SettingsWorld = { page: Page; apiUser?: { email: string } };
 // because these scenarios change passwords and the backend keeps users while it runs
 When(/^I log in as the API user with password "([^"]*)"$/, async function (this: SettingsWorld, password: string) {
   if (!this.apiUser) throw new Error('Create the API user first');
-  await this.page.goto('http://localhost:3000/login');
+  await this.page.goto(`${BASE_URL}/login`);
   await this.page.fill('#email', this.apiUser.email);
   await this.page.fill('#password', password);
   await this.page.click('button[type="submit"]');

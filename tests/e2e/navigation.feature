@@ -7,24 +7,24 @@ Feature: Role-aware navigation
     And the header does not show the links "Search, My bookings, Dashboard"
 
   Scenario: A driver sees the driver links
-    Given I am logged in as "demo@sample.app" with password "password"
+    Given I am logged in as a driver
     When I open the main page
     Then the header shows the links "Search, My bookings, Documents, Notifications"
     And the header does not show the links "Rent out your fleet, Login, Register, Dashboard"
 
   Scenario: An admin sees the admin links
-    Given I am logged in as "admin@sample.app" with password "password"
+    Given I am logged in as an admin
     When I open the main page
     Then the header shows the links "Dashboard, Drivers, Companies, Vehicles, Incidents, Audit"
     And the header does not show the links "Search, My bookings, Rent out your fleet"
 
   Scenario: The user menu has the profile, settings and logout
-    Given I am logged in as "demo@sample.app" with password "password"
+    Given I am logged in as a driver
     When I open the user menu
     Then the user menu shows "My profile, Settings, Logout"
 
   Scenario: Logging out brings back the public links
-    Given I am logged in as "demo@sample.app" with password "password"
+    Given I am logged in as a driver
     When I logout
     Then the header shows the links "Home, Rent out your fleet, Login, Register"
 
@@ -39,7 +39,7 @@ Feature: Role-aware navigation
 
   Scenario: On a phone a driver gets the driver links in the menu
     Given I use a screen 360 pixels wide
-    And I am logged in as "demo@sample.app" with password "password"
+    And I am logged in as a driver
     When I open the main page
     Then the page has no horizontal scroll
     When I open the mobile menu with the keyboard

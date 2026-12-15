@@ -10,6 +10,7 @@ import { Button } from "@/components/ui/button";
 import { Role } from "@/types/user";
 import { loginSchema, LoginValues } from "@/lib/validation";
 import { homeFor, safeNextPath } from "@/lib/access";
+import { useHydrated } from "@/lib/use-hydrated";
 
 // One message for unknown email and wrong password, so the form does not reveal which accounts exist
 const WRONG_CREDENTIALS = "Email or password incorrect";
@@ -30,6 +31,8 @@ async function login(email: string, password: string): Promise<Role | undefined>
 }
 
 export default function LoginPage() {
+    // Submit stays disabled until hydration, so the browser never submits natively (#13)
+    const hydrated = useHydrated();
     const { register, handleSubmit, formState: { errors, isSubmitting } } = useForm<LoginValues>({
         resolver: zodResolver(loginSchema),
         defaultValues: { email: "", password: "" },
@@ -61,7 +64,7 @@ export default function LoginPage() {
                             <CardTitle>login</CardTitle>
                         </CardHeader>
                         <CardContent>
-                            <form onSubmit={handleSubmit(onSubmit)} className="grid gap-4" noValidate>
+                            <form method="post" onSubmit={handleSubmit(onSubmit)} className="grid gap-4" noValidate>
                                 {errorMessage && ( // Display error message if present
                                     <p role="alert" className="text-sm text-red-600 mt-1">{errorMessage}</p>
                                 )}
@@ -91,7 +94,7 @@ export default function LoginPage() {
                                     )}
                                 </div>
 
-                                <Button type="submit" className="mt-2" disabled={isSubmitting}>
+                                <Button type="submit" className="mt-2" disabled={!hydrated || isSubmitting}>
                                     {isSubmitting ? "logging in..." : "login"}
                                 </Button>
                             </form>
