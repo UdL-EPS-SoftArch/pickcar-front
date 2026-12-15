@@ -3,7 +3,7 @@ import { expect } from '@playwright/test';
 import type { Page } from 'playwright';
 import { toLocalInputValue, toZonedIso } from '../../../src/lib/dates';
 
-const BASE = 'http://localhost:3000';
+import { BASE_URL as BASE } from '../support/config';
 
 /** ISO with offset, `days` from now at 10:00 local time */
 function isoDaysFromNow(days: number): string {

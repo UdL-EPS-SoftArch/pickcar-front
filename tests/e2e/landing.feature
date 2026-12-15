@@ -11,7 +11,7 @@ Feature: Landing page search
     Then I should be on the search page for "Lleida"
 
   Scenario: A logged-in driver goes straight to the results
-    Given I am logged in as "demo@sample.app" with password "password"
+    Given I am logged in as a driver
     And I open the main page
     When I search cars in "Lleida" from 1 days to 3 days from now
     Then I should be on the search page for "Lleida"
@@ -34,7 +34,7 @@ Feature: Landing page search
     Then I should see the search error "Pickup time cannot be in the past"
 
   Scenario: The search sends the dates with the time zone
-    Given I am logged in as "demo@sample.app" with password "password"
+    Given I am logged in as a driver
     And I open the main page
     When I search cars in "Lleida" from 1 days to 3 days from now
     Then the search dates in the address carry a UTC offset

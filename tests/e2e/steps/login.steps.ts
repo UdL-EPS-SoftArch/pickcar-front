@@ -1,16 +1,9 @@
-import { Given, When, Then } from '@cucumber/cucumber';
+import { When, Then } from '@cucumber/cucumber';
 import { expect } from '@playwright/test';
-
-Given('I open the main page', async function () {
-  await this.page.goto('http://localhost:3000');
-});
+import { BASE_URL } from '../support/config';
 
 When(/^I click the button "([^"]*)"$/, async function (buttonText: string) {
   await this.page.click(`text="${buttonText}"`);
-});
-
-Given('I open the login page', async function () {
-  await this.page.goto('http://localhost:3000/login');
 });
 
 When(/^I enter "([^"]*)" and "([^"]*)"$/, async function (email: string, password: string) {
@@ -31,7 +24,7 @@ Then(/^I should see the login error "([^"]*)"$/, async function (message: string
 When('I logout', async function () {
   await this.page.getByTestId('current-user').click();
   await this.page.getByRole('menuitem', { name: 'Logout' }).click();
-  await expect(this.page).toHaveURL('http://localhost:3000/');
+  await expect(this.page).toHaveURL(`${BASE_URL}/`);
 });
 
 When(/^I click the link "([^"]*)"$/, async function (label: string) {
