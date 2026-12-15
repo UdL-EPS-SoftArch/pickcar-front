@@ -79,7 +79,7 @@ tests/
  
 `User`, `DriverProfile`, `Document`, `Company`, `PickupPoint`, `Vehicle`, `Booking`, `Payment`, `Inspection`, `InspectionPhoto`, `Incident`, `Notification`, `AuditLog`.
  
-Money is always stored in **cents** (`dailyPriceCents`, `totalCents`, `depositCents`…). Show it with `<Money cents={…} />` or `formatCents()` and read inputs with `parseEurosToCents()` (`src/lib/money.ts`), so amounts never travel to the backend as floats. Show statuses with `<StatusBadge kind="booking" value={…} />` and rejections with `<RejectionBanner />`.
+Money is always stored in **cents** (`dailyPriceCents`, `totalCents`, `depositCents`…). Show it with `<Money cents={…} />` or `formatCents()` and read inputs with `parseEurosToCents()` (`src/lib/money.ts`), so amounts never travel to the backend as floats. Show booking prices with `<PriceBreakdown {...priceBreakdownFromBooking(booking)} />` (`src/lib/price.ts`): it shows the backend's frozen amounts and never recalculates them. Show statuses with `<StatusBadge kind="booking" value={…} />` and rejections with `<RejectionBanner />`.
  
 ## Routes by Role
  
@@ -125,7 +125,7 @@ Browser code never sees the user's credentials:
 | `Money` | Formats cents as EUR |
 | `FileUploader` | File type (JPG/PNG/PDF), size, front/back sides and errors |
 | `PhotoStepCapture` | Guided photos by angle for inspections |
-| `PriceBreakdown` | Rate, extras, taxes, total and deposit |
+| `PriceBreakdown` | Rate × days, extras, taxes, total and the deposit apart (held, not charged), from `priceBreakdownFromBooking()` |
 | `DateTimeRangePicker` | Pickup and return dates with validation (`dateRangeShape` + `refineDateRange`, send with `toZonedIso()`) |
 | `RejectionBanner` | Shows the rejection reason (driver, company, vehicle) |
 | `Pagination` + `getPage()` | Spring Data REST pages; `?page=` (one-based) kept in the URL |
