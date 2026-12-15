@@ -4,7 +4,7 @@ import { VehicleService } from "@/api/vehicleApi";
 import { isApiError } from "@/api/apiError";
 import { pageFromSearchParam, sizeFromSearchParam, type Page } from "@/api/pagination";
 import { serverAuthProvider } from "@/lib/authProvider";
-import { dateRangeErrors } from "@/lib/dates";
+import { dateRangeErrors, formatDateTime } from "@/lib/dates";
 import { param, searchFormValues } from "@/lib/search";
 import { EmptyState } from "@/components/empty-state";
 import { Pagination } from "@/components/pagination";
@@ -18,13 +18,6 @@ export const metadata: Metadata = { title: "Search" };
 const NO_RESULTS = "No vehicles available for the selected dates";
 
 type SearchParams = Record<string, string | string[] | undefined>;
-
-const dateFormat = new Intl.DateTimeFormat("en-GB", { dateStyle: "medium", timeStyle: "short" });
-
-function formatDate(iso: string): string {
-    const date = new Date(iso);
-    return Number.isNaN(date.getTime()) ? iso : dateFormat.format(date);
-}
 
 type Outcome =
     | { kind: "missing" }
@@ -78,7 +71,7 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
                     <h1 className="font-display text-2xl font-semibold">Available cars</h1>
                     {location && start && end && (
                         <p className="text-sm text-muted-foreground" data-testid="search-summary">
-                            {location} · {formatDate(start)} → {formatDate(end)}
+                            {location} · {formatDateTime(start)} → {formatDateTime(end)}
                         </p>
                     )}
                 </div>
