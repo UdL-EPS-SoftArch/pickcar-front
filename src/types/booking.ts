@@ -1,5 +1,5 @@
 import type { Resource } from "halfred";
-import type { BookingStatus } from "@/types/status";
+import type { BookingStatus, PaymentStatus } from "@/types/status";
 import type { CancellationPolicy } from "@/types/vehicle";
 
 // Mirrors pickcar-API domain/Booking.java and domain/PriceSnapshot.java. Every field except
@@ -41,3 +41,29 @@ export interface BookingEntity {
 }
 
 export type Booking = BookingEntity & Resource;
+
+/** pickcar-API domain/BookingExtra.java: an extra chosen when booking, priced when booked */
+export interface BookingExtraEntity {
+    uri?: string;
+    name: string;
+    /** Unit price, in cents */
+    priceCents: number;
+    quantity: number;
+}
+
+export type BookingExtra = BookingExtraEntity & Resource;
+
+/** pickcar-API Payment.Type */
+export type PaymentType = "CHARGE" | "DEPOSIT_HOLD" | "REFUND" | "DEPOSIT_RELEASE" | "DEPOSIT_CAPTURE";
+
+/** pickcar-API domain/Payment.java */
+export interface PaymentEntity {
+    uri?: string;
+    amountCents: number;
+    type: PaymentType;
+    status: PaymentStatus;
+    providerTransactionId?: string | null;
+    createdAt?: string;
+}
+
+export type Payment = PaymentEntity & Resource;

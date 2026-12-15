@@ -1,7 +1,7 @@
 import type { AuthProvider } from "@/lib/authProvider";
 import { getHal, isApiError, mergeHal } from "./halClient";
 import { getPage } from "./pagination";
-import type { Booking } from "@/types/booking";
+import type { Booking, BookingExtra, Payment } from "@/types/booking";
 import type { Vehicle } from "@/types/vehicle";
 
 /** Page size used to read every booking of the driver */
@@ -41,5 +41,35 @@ export class BookingService {
             if (isApiError(error) && (error.status === 404 || error.status === 403)) return null;
             throw error;
         }
+    }
+
+    /**
+     * One booking by its numeric id, or null if it does not exist. The backend answers 404
+     * for another driver's booking too, so a driver cannot tell whether it exists.
+     */
+    async getBooking(id: string): Promise<Booking | null> {
+        if (!/^\d+$/.test(id)) return null;
+        try {
+            return mergeHal<Booking>(await getHal(`/bookings/${id}`, this.authProvider));
+        } catch (error) {
+            if (isApiError(error) && (error.status === 404 || error.status === 403)) return null;
+            throw error;
+        }
+    }
+
+    /** Extras chosen for the booking, with the unit price frozen when it was made */
+    async getExtras(booking: Pick<Booking, "uri">): Promise<BookingExtra[]> {
+        if (!booking.uri) return [];
+        const query = new URLSearchParams({ booking: booking.uri });
+        const result = await getPage<BookingExtra>(`/bookingExtras/search/findByBooking?${query}`, "bookingExtras", { size: 100 }, this.authProvider);
+        return result.items;
+    }
+
+    /** Charges, deposit movements and refunds of the booking, oldest first */
+    async getPayments(booking: Pick<Booking, "uri">): Promise<Payment[]> {
+        if (!booking.uri) return [];
+        const query = new URLSearchParams({ booking: booking.uri });
+        const result = await getPage<Payment>(`/payments/search/findByBooking?${query}`, "payments", { size: 100, sort: "createdAt,asc" }, this.authProvider);
+        return result.items;
     }
 }
