@@ -1,5 +1,5 @@
 import type { AuthProvider } from "@/lib/authProvider";
-import { getHal, isApiError, mergeHal, patchHal } from "./halClient";
+import { getHal, isApiError, mergeHal, patchHal, postHal } from "./halClient";
 import { getPage } from "./pagination";
 import type { Booking, BookingExtra, Payment } from "@/types/booking";
 import type { Vehicle } from "@/types/vehicle";
@@ -65,6 +65,17 @@ export class BookingService {
      */
     async cancelBooking(id: string): Promise<Booking> {
         return mergeHal<Booking>(await patchHal(`/bookings/${encodeURIComponent(id)}`, { status: "CANCELLED" }, this.authProvider));
+    }
+
+    /**
+     * Pays a PENDING_PAYMENT booking: charges its total, holds its deposit and confirms it.
+     * Proposed endpoint, not in pickcar-API yet (#1, gap B13): PaymentService and
+     * BookingService.confirmBooking exist but are not exposed over REST.
+     * The same idempotencyKey never charges twice (pickcar-API #72): send a new key for each
+     * attempt, and the same key only to retry an attempt whose answer was lost.
+     */
+    async payBooking(id: string, paymentMethodId: string, idempotencyKey: string): Promise<Booking> {
+        return mergeHal<Booking>(await postHal(`/bookings/${encodeURIComponent(id)}/payment`, { paymentMethodId, idempotencyKey }, this.authProvider));
     }
 
     /** Extras chosen for the booking, with the unit price frozen when it was made */

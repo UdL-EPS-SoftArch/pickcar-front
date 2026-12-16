@@ -13,9 +13,8 @@ export const BOOKING_ACTION_LABELS: Record<BookingAction, string> = {
     reportIncident: "Report an incident",
 };
 
-/** Issue that brings each action still to come (cancel is done, #30) */
-export const BOOKING_ACTION_ISSUES: Record<Exclude<BookingAction, "cancel">, number> = {
-    pay: 27,
+/** Issue that brings each action still to come (pay is #27, cancel #30: both done) */
+export const BOOKING_ACTION_ISSUES: Record<Exclude<BookingAction, "pay" | "cancel">, number> = {
     checkIn: 44,
     checkOut: 45,
     reportIncident: 46,
