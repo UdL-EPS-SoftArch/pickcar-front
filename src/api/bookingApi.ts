@@ -1,5 +1,5 @@
 import type { AuthProvider } from "@/lib/authProvider";
-import { getHal, isApiError, mergeHal } from "./halClient";
+import { getHal, isApiError, mergeHal, patchHal } from "./halClient";
 import { getPage } from "./pagination";
 import type { Booking, BookingExtra, Payment } from "@/types/booking";
 import type { Vehicle } from "@/types/vehicle";
@@ -55,6 +55,16 @@ export class BookingService {
             if (isApiError(error) && (error.status === 404 || error.status === 403)) return null;
             throw error;
         }
+    }
+
+    /**
+     * Cancels the booking as its driver (PATCH status CANCELLED). The backend records the
+     * refund by the booking's policy, refunds the charge and releases the deposit. Sending it
+     * again for a booking that is already cancelled changes nothing (pickcar-API #97).
+     * A booking that can no longer be cancelled answers 400 "Invalid status transition: …".
+     */
+    async cancelBooking(id: string): Promise<Booking> {
+        return mergeHal<Booking>(await patchHal(`/bookings/${encodeURIComponent(id)}`, { status: "CANCELLED" }, this.authProvider));
     }
 
     /** Extras chosen for the booking, with the unit price frozen when it was made */

@@ -1,6 +1,6 @@
 import { Given, When, Then } from '@cucumber/cucumber';
 import { expect } from '@playwright/test';
-import { bookingActions, depositState } from '../../../src/lib/booking-actions';
+import { bookingActions, cancellationPolicyRule, depositState } from '../../../src/lib/booking-actions';
 import type { BookingEntity, PaymentEntity } from '../../../src/types/booking';
 
 type ActionsWorld = {
@@ -35,4 +35,12 @@ Given('the booking payments {string}', function (this: ActionsWorld, list: strin
 
 Then('the deposit is {string}', function (this: ActionsWorld, state: string) {
   expect(depositState(this.payments!)).toBe(state);
+});
+
+Then('the rule of the {string} policy mentions {string}', function (policy: string, text: string) {
+  expect(cancellationPolicyRule(policy)).toContain(text);
+});
+
+Then('the {string} policy has no rule', function (policy: string) {
+  expect(cancellationPolicyRule(policy)).toBeNull();
 });

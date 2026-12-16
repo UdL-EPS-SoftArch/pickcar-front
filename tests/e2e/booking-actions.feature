@@ -44,3 +44,15 @@ Feature: Booking actions
       | DEPOSIT_HOLD SUCCEEDED, DEPOSIT_RELEASE SUCCEEDED          | released |
       | DEPOSIT_HOLD SUCCEEDED, DEPOSIT_RELEASE FAILED             | held     |
       | DEPOSIT_HOLD SUCCEEDED, DEPOSIT_CAPTURE SUCCEEDED          | captured |
+
+  Scenario Outline: The cancel dialog explains the booking's policy
+    Then the rule of the "<policy>" policy mentions "<text>"
+
+    Examples:
+      | policy   | text                                   |
+      | FLEXIBLE | at least 24 hours before pickup        |
+      | STRICT   | half up to 48 hours before             |
+      | STRICT   | Full refund up to 7 days before pickup |
+
+  Scenario: An unknown policy has no rule to show
+    Then the "SOMETHING_NEW" policy has no rule
