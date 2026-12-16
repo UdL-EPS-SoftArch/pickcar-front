@@ -67,7 +67,12 @@ export default async function BookingDetailsPage({ params }: { params: Promise<{
                         <CardHeader><CardTitle>Price</CardTitle></CardHeader>
                         <CardContent><PriceBreakdown {...priceBreakdownFromBooking(booking)} /></CardContent>
                     </Card>
-                    <BookingActions actions={bookingActions(booking)} />
+                    {/* Plain fields only: a HAL resource cannot be passed to a Client Component */}
+                    <BookingActions actions={bookingActions(booking)} bookingId={id} booking={{
+                        status: booking.status,
+                        refundPreviewCents: booking.refundPreviewCents ?? null,
+                        cancellationPolicy: booking.cancellationPolicy ?? null,
+                    }} />
                 </div>
 
                 <div className="space-y-6 lg:col-start-1 lg:row-start-1">

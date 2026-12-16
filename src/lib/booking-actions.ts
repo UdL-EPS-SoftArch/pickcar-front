@@ -13,10 +13,9 @@ export const BOOKING_ACTION_LABELS: Record<BookingAction, string> = {
     reportIncident: "Report an incident",
 };
 
-/** Issue that brings each action, while its page does not exist */
-export const BOOKING_ACTION_ISSUES: Record<BookingAction, number> = {
+/** Issue that brings each action still to come (cancel is done, #30) */
+export const BOOKING_ACTION_ISSUES: Record<Exclude<BookingAction, "cancel">, number> = {
     pay: 27,
-    cancel: 30,
     checkIn: 44,
     checkOut: 45,
     reportIncident: 46,
@@ -84,4 +83,17 @@ export function depositState(payments: Pick<PaymentEntity, "type" | "status">[])
     if (done.has("DEPOSIT_RELEASE")) return "released";
     if (done.has("DEPOSIT_HOLD")) return "held";
     return "none";
+}
+
+/**
+ * The refund rules of each policy, as pickcar-API RefundCalculator applies them to what was
+ * paid. Only text: the amount the driver gets always comes from the backend's refund preview.
+ */
+export const CANCELLATION_POLICY_RULES: Record<string, string> = {
+    FLEXIBLE: "Full refund if you cancel at least 24 hours before pickup. No refund after that.",
+    STRICT: "Full refund up to 7 days before pickup, half up to 48 hours before, and no refund after that.",
+};
+
+export function cancellationPolicyRule(policy: string | null | undefined): string | null {
+    return policy ? CANCELLATION_POLICY_RULES[policy] ?? null : null;
 }
