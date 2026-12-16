@@ -8,6 +8,7 @@ import { bookingActions, depositState, DEPOSIT_STATE_LABELS, PAYMENT_TYPE_LABELS
 import { formatDateTime } from "@/lib/dates";
 import { priceBreakdownFromBooking } from "@/lib/price";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { HoldCountdown } from "@/components/hold-countdown";
 import { Money } from "@/components/money";
 import { PriceBreakdown } from "@/components/price-breakdown";
 import { StatusBadge } from "@/components/status-badge";
@@ -48,7 +49,7 @@ export default async function BookingDetailsPage({ params }: { params: Promise<{
             {booking.status === "PENDING_PAYMENT" && booking.holdExpiresAt && (
                 <p role="status" data-testid="hold-notice" className="flex items-center gap-2 rounded-xl border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900">
                     <Clock aria-hidden="true" className="size-4 shrink-0" />
-                    The car is held for you until {formatDateTime(booking.holdExpiresAt)}. Pay before then to confirm the booking.
+                    <span>The car is held for you until {formatDateTime(booking.holdExpiresAt)} (<HoldCountdown holdExpiresAt={booking.holdExpiresAt} /> left). Pay before then to confirm the booking.</span>
                 </p>
             )}
 
